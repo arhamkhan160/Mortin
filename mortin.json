@@ -1,0 +1,23 @@
+{
+  "vault": ".mortin/vault.db",
+  "budgetTokens": 1200,
+  "compactionBudgetTokens": 1500,
+  "assumptionBudget": 8,
+  "patchFileLimit": 3,
+  "recentAccessWindow": 8,
+  "autoFactBudget": 200,
+  "maxFactsPerFile": 2,
+  "verifyCandidatesMax": 40,
+  "capture": {
+    "ownReadTools": true,
+    "structuralFacts": true,
+    "editAnchors": true,
+    "sweepOnCompaction": true
+  },
+  "watch": {
+    "enabled": false,
+    "ignore": ["node_modules", "dist", "build", "out", ".git", ".mortin", "**/*.map"]
+  },
+  "git": { "useHooks": false },
+  "redact": { "enabled": false, "patterns": [] }
+}

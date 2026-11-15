@@ -1,0 +1,27 @@
+{
+  "name": "mortin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A permanent, verifiable memory for coding agents. Git remembers the code; the vault remembers what the agent concluded and where it came from.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:bun": "bun test",
+    "typecheck": "tsc --noEmit",
+    "cli": "node src/cli/index.ts",
+    "check:native": "node scripts/check-native-deps.ts",
+    "pretest": "node scripts/check-native-deps.ts"
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.3.0",
+    "@types/node": "^24.12.2",
+    "@types/sql.js": "^1.4.9",
+    "typescript": "^5.9.3"
+  }
+}
