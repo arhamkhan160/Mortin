@@ -7,6 +7,7 @@ import { PathOutsideRootError, resolveInside, toVaultPath } from "../core/paths.
 import { readFileLines, readTextFile } from "../core/verify.ts";
 import { jsonBlock, type ToolDeps } from "../tools/context.ts";
 import { recordAccess } from "./access.ts";
+import { recordMetric } from "../meter/record.ts";
 import { recordStructuralFacts } from "./facts.ts";
 import { isIgnoredPath } from "./ignore.ts";
 
@@ -106,6 +107,26 @@ export async function readCode(deps: ToolDeps, input: ReadCodeInput): Promise<Re
   const selected = all.slice(offset - 1, end);
   const text = selected.map((line, i) => `${offset + i}: ${line}`).join("\n");
   const fingerprint = fingerprintLines(selected);
+
+  // A4: same task, same range, unchanged bytes = a read the chest could have saved.
+  const seen = deps.db.all<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM access
+      WHERE task_id IS ? AND path = ? AND action = 'read' AND fingerprint = ?
+        AND line_start = ? AND line_end = ?`,
+    deps.task_id ?? null,
+    resolved.vaultPath,
+    fingerprint,
+    offset,
+    end,
+  );
+  if (Number(seen[0]?.n ?? 0) > 0) {
+    recordMetric(deps.db, {
+      name: "redundant_read",
+      meta: { path: resolved.vaultPath, line_start: offset, line_end: end },
+      task_id: deps.task_id ?? null,
+      session_id: deps.session_id ?? null,
+    });
+  }
 
   const symbol = firstDefinition(selected);
   recordAccess(deps.db, {

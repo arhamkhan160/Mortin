@@ -1,4 +1,5 @@
 import type { Db } from "../core/db.ts";
+import { provenance } from "../core/provenance.ts";
 
 export type AccessAction = "read" | "search" | "edit";
 
@@ -33,8 +34,8 @@ export function recordAccess(db: Db, input: NewAccess): AccessRow {
   const at = input.at ?? Date.now();
   db.run(
     `INSERT INTO access
-      (task_id, session_id, path, symbol, line_start, line_end, fingerprint, action, swept, at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+      (task_id, session_id, path, symbol, line_start, line_end, fingerprint, action, swept, at, host, agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
     input.task_id,
     input.session_id,
     input.path,
@@ -44,6 +45,8 @@ export function recordAccess(db: Db, input: NewAccess): AccessRow {
     input.fingerprint ?? null,
     input.action,
     at,
+    provenance().host,
+    provenance().agent,
   );
   const rows = db.all<AccessRow>("SELECT * FROM access WHERE id = (SELECT MAX(id) FROM access)");
   return rows[0] as AccessRow;

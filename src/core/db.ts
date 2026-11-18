@@ -271,6 +271,8 @@ async function openNodeSqlite(file: string): Promise<Db> {
   const db = new NodeSqliteDb(file, mod.DatabaseSync);
   try {
     db.exec("PRAGMA journal_mode = WAL");
+    // Several hosts may write one vault (multi-host §7.5): wait instead of failing.
+    db.exec("PRAGMA busy_timeout = 5000");
   } catch {
     /* PRAGMA support varies by host; the vault works without WAL */
   }
@@ -286,6 +288,7 @@ async function openBunSqlite(file: string): Promise<Db> {
   const db = new BunSqliteDb(file, new mod.Database(fsPath(file)));
   try {
     db.exec("PRAGMA journal_mode = WAL");
+    db.exec("PRAGMA busy_timeout = 5000");
   } catch {
     /* ignore */
   }
@@ -425,6 +428,29 @@ CREATE TABLE IF NOT EXISTS metric (
   at         INTEGER NOT NULL
 );
 
+-- Multi-host §7.1: what each host session has already been shown, so a turn
+-- injects only the delta. Reset on every full chest.
+CREATE TABLE IF NOT EXISTS injected (
+  session_id  TEXT NOT NULL,
+  drawer_id   TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  status      TEXT NOT NULL,
+  at          INTEGER NOT NULL,
+  PRIMARY KEY (session_id, drawer_id)
+);
+
+-- Hook processes are short-lived; this is the per-session state the in-process
+-- plugin keeps in memory (turn window, edit signatures, pending resync).
+CREATE TABLE IF NOT EXISTS hook_session (
+  session_id     TEXT PRIMARY KEY,
+  host           TEXT NOT NULL,
+  agent          TEXT,
+  last_access_id INTEGER NOT NULL DEFAULT 0,
+  edit_state     TEXT,
+  needs_full     INTEGER NOT NULL DEFAULT 1,
+  updated_at     INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_drawer_file   ON drawer(file, status);
 CREATE INDEX IF NOT EXISTS idx_drawer_task   ON drawer(task_id, status);
 CREATE INDEX IF NOT EXISTS idx_drawer_src    ON drawer(source, status);
@@ -433,10 +459,26 @@ CREATE INDEX IF NOT EXISTS idx_access_swept  ON access(swept);
 CREATE INDEX IF NOT EXISTS idx_metric_run    ON metric(run_id, name);
 `;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+/** v2: provenance columns (§7.5). ADD COLUMN is idempotent only via table_info. */
+const PROVENANCE_COLUMNS: readonly [string, string][] = [
+  ["drawer", "host"],
+  ["drawer", "agent"],
+  ["access", "host"],
+  ["access", "agent"],
+];
+
+function addMissingColumns(db: Db): void {
+  for (const [table, column] of PROVENANCE_COLUMNS) {
+    const cols = db.all<{ name: string }>(`PRAGMA table_info(${table})`);
+    if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT`);
+  }
+}
 
 export function migrate(db: Db): void {
   db.exec(SCHEMA_SQL);
+  addMissingColumns(db);
   // Seed the id allocator from existing rows the first time this build runs.
   const seeded = db.all<{ n: number }>("SELECT COUNT(*) AS n FROM counter WHERE name = 'drawer'");
   if (Number(seeded[0]?.n ?? 0) === 0) {
@@ -466,6 +508,20 @@ export interface VaultHandle {
   db: Db;
   file: string;
   backend: BackendName;
+}
+
+/**
+ * Hooks and the MCP server are separate processes writing one vault (§7.5).
+ * sql.js holds an in-memory copy and rewrites the whole file, so concurrent
+ * writers silently drop each other's rows: refuse it there.
+ */
+export async function openSharedVault(file: string): Promise<VaultHandle> {
+  const vault = await openVault(file);
+  if (vault.backend === "sql.js") {
+    vault.db.close();
+    throw new Error("the sql.js backend cannot be shared between processes; multi-host needs node:sqlite (Node >= 22.5) or bun:sqlite");
+  }
+  return vault;
 }
 
 export async function openVault(file: string, options: OpenOptions = {}): Promise<VaultHandle> {

@@ -50,6 +50,28 @@ test("sql.js fallback persists through an atomic rewrite", async (t) => {
   }
 });
 
+test("no table stores file contents", () => {
+  const forbidden = new Set([
+    "content",
+    "contents",
+    "text",
+    "body",
+    "code",
+    "blob",
+    "source_code",
+    "file_content",
+  ]);
+  const columns = [...SCHEMA_SQL.matchAll(/^\s{2}([a-z_]+)\s+(?:TEXT|INTEGER|REAL|BLOB)/gm)].map(
+    (match) => match[1]!,
+  );
+  assert.ok(columns.length > 20, "the schema was parsed");
+  assert.deepEqual(
+    columns.filter((column) => forbidden.has(column)),
+    [],
+    "drawers store claims, pointers and fingerprints, never source",
+  );
+});
+
 test("migrate is idempotent and creates the full schema on both backends", async (t) => {
   const dir = await provideTempDir(t);
   for (const backend of ["node:sqlite", "sql.js"] as const) {
