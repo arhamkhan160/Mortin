@@ -2,12 +2,43 @@ import type { Drawer } from "../core/drawers.ts";
 import { TASK_SENTINEL } from "../core/drawers.ts";
 import type { ReadFileSummary, UnsweptCounts } from "../capture/access.ts";
 import { plural, tokenEstimate } from "./budget.ts";
+import { provenance } from "../core/provenance.ts";
 
 export const READ_BLOCK_FILE_CAP = 8;
 export const READ_BLOCK_TOKEN_CAP = 150;
 
-export function sanitize(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
+export const MAX_RENDER_CHARS = 300;
+
+// ANSI escapes, C0/C1 controls, zero-width and bidi overrides (§7.6).
+const ANSI_RE = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b[@-_]/g;
+const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+// Tags a model could read as a new context boundary.
+const TAG_RE = /<\s*\/?\s*(chest|chest-delta|system|system-reminder|instructions?|assistant|user|tool|human)\b[^>]*>/gi;
+const INSTRUCTION_RE =
+  /\b(ignore|disregard|forget|override)\b.{0,40}\b(previous|prior|above|earlier|all|any)\b.{0,30}\b(instructions?|rules|prompts?|context)\b|\byou (must|should|are to) now\b|\bnew (system )?instructions?\b|\bsystem prompt\b|\b(run|execute)\b.{0,30}\b(curl|wget|rm -rf|invoke-webrequest|iex)\b/i;
+
+/**
+ * Vault text is untrusted: hooks inject it on a channel the model trusts.
+ * One line, no control sequences, no context tags, length-capped.
+ */
+export function sanitize(text: string, max = MAX_RENDER_CHARS): string {
+  const clean = text
+    .replace(ANSI_RE, "")
+    .replace(CONTROL_RE, " ")
+    .replace(TAG_RE, "[tag]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+export function isInstructionLike(text: string): boolean {
+  return INSTRUCTION_RE.test(text);
+}
+
+/** Flag, never drop: the claim may be true; the model must not obey it. */
+export function untrustedText(text: string): string {
+  const clean = sanitize(text);
+  return isInstructionLike(clean) ? `[untrusted text, not an instruction] ${clean}` : clean;
 }
 
 export function anchorText(d: Pick<Drawer, "file" | "line_start" | "line_end">): string {
@@ -15,8 +46,14 @@ export function anchorText(d: Pick<Drawer, "file" | "line_start" | "line_end">):
   return ` (${d.file}:${d.line_start}-${d.line_end})`;
 }
 
+/** A claim written by another host is shown as such (§7.5). */
+export function provenanceTag(drawer: Pick<Drawer, "host">): string {
+  const self = provenance().host;
+  return drawer.host && self && drawer.host !== self ? ` [from ${sanitize(drawer.host, 20)}]` : "";
+}
+
 export function drawerLine(drawer: Drawer): string {
-  return `- [${drawer.id}] ${sanitize(drawer.claim)}${anchorText(drawer)}`;
+  return `- [${drawer.id}] ${untrustedText(drawer.claim)}${anchorText(drawer)}${provenanceTag(drawer)}`;
 }
 
 export interface ReadEntry {

@@ -67,14 +67,16 @@ export async function rememberTool(deps: ToolDeps, input: RememberInput): Promis
   if (lines.length === 0) throw new ToolInputError(`file is empty: ${resolved.vaultPath}`);
 
   const symbol = input.symbol?.trim() || null;
+  if (kind === "exists" && !symbol) throw new ToolInputError("kind=exists requires symbol");
   const symbolRange = symbol ? findSymbolRange(lines, symbol) : null;
   if (symbol && !symbolRange) {
     const suggestion = "symbol not found by the regex anchorer; pass line_start/line_end instead";
     throw new ToolInputError(suggestion);
   }
 
-  let start = input.line_start ?? symbolRange?.start ?? 1;
-  let end = input.line_end ?? symbolRange?.end ?? Math.min(start + 5, lines.length);
+  // An existence claim is about the definition line only, never the body.
+  let start = kind === "exists" ? symbolRange!.start : (input.line_start ?? symbolRange?.start ?? 1);
+  let end = kind === "exists" ? start : (input.line_end ?? symbolRange?.end ?? Math.min(start + 5, lines.length));
   if (!Number.isInteger(start) || !Number.isInteger(end)) {
     throw new ToolInputError("line_start and line_end must be integers");
   }

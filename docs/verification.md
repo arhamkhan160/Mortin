@@ -255,6 +255,126 @@ else from M1+ was built.
 
 ---
 
+## M2 — Compaction ownership
+
+Status: **complete** through `FakeHost`; a live `ctx.session.compact` session was
+not run (no authenticated host on this machine, same boundary as §23.1/23.2).
+
+| Acceptance criterion | Evidence |
+|---|---|
+| Force 3 compactions; verified drawers are still injectable and unchanged | `test/integration/m2.test.ts` → "M2 three compactions sweep every access row and keep verified drawers injectable": three rounds, then every pre-compaction `verified`/`assumed` row is compared field-by-field (claim, status, fingerprint, range) and the remembered drawer still appears in `buildChest` |
+| Every prior `access` row gets `swept = 1`; unswept is 0 immediately after | Same test: after each round `COUNT(swept=0) = 0` and `COUNT(swept=1) = COUNT(*)` |
+| No summary sentence that is not traceable to a drawer or access row | Same test walks every `- ` line of the summary; each starts with a drawer claim or an access path |
+| Session token usage drops versus default OpenCode compaction | **Not measured.** This needs a live session running both compaction paths; recorded as an open item, not asserted |
+| No session-specific identifier, so the summary survives a model switch | `assert.ok(!summary.includes(session))`; the summary is rendered by `renderSummary(db, taskId, config)` from rows only, and repeated calls return identical bytes |
+
+Additional coverage (`test/unit/compaction.test.ts`): sweep collapses unswept
+reads into one cumulative fact per file without mistaking an edit anchor for the
+fact; empty categories are omitted; the summary stays inside
+`compactionBudgetTokens`; two renders of the same vault are identical.
+
+```text
+compaction rounds ........... 3
+unswept access rows ......... 0 after each round
+summary renders identical ... 4/4 (three hook rounds + one explicit render)
+session id in summary ....... no
+verified drawer after ....... still verified, same fingerprint, still injected
+```
+
+---
+
+## M3 — Staleness without a watcher
+
+Status: **complete**.
+
+| Acceptance criterion | Evidence |
+|---|---|
+| Editing one function flips exactly its drawers; unrelated drawers untouched | `test/integration/m3.test.ts` → "editing one function flips exactly the drawers anchored to it": `alpha` stale, `beta` in the same file and `gamma` in another file stay verified |
+| A comment-only edit does not go stale | Same file → "comment-only and whitespace-only edits do not flip a verified drawer": the comment moves `line_end` from 3 to 4, the status stays verified, and a whitespace-only change keeps the status while the fingerprint changes |
+| A pull changing 3 files flips exactly those drawers, no watcher | "a pull that changes three files flips exactly those drawers, with no watcher": four files, three written on disk while the plugin is idle, next injection flips a/b/c and leaves d verified |
+| `why` prints the full chain | "why prints the full evidence chain, including dependencies and versions": dependency edge, version list, and a breadth-first `chain` node reached `via depends_on` |
+| No background re-derivation | The only verification entry points are the `context` hook, `recall`, and the `verify` tool. `src/` contains no watcher, no interval and no worker; the single `setTimeout` is the bounded 20 ms retry in `readTextFile` (§28.1). The mechanical path calls no model API — the plugin only receives host hooks |
+| Verification under 20 ms for 20 candidates on a warm cache | "a warm stat cache skips hashing and 20 candidates verify inside 20 ms" asserts `verify_ms <= 20`, `verify_outcome` rows = 0 and `verify_stat_skipped >= 19`; measured **3 ms** (3–5 ms across runs), recorded as `t.diagnostic` |
+| Delete the vault mid-session: affected drawers stale, no throw | **Interpreted as deleting the anchored file**, which is the observable failure. See deviation 12; the lazy path resolves to `stale` and still renders the chest |
+
+Additional coverage (`test/unit/git-diff.test.ts`): hunk parsing, comment
+detection, intersection on the old side, and `mapOldLine` around insertions and
+deletions. `test/integration/m0.test.ts` covers re-anchoring a moved function,
+stale on file deletion, `why` version history, and the git commit recorded at
+write time.
+
+---
+
+## M4 — Benchmark and report
+
+Status: **harness complete; model measurement not run.**
+`docs/design.md` is written (problem → why summaries fail → design → measured →
+7 failures → what I'd change → tradeoffs). `docs/bench.md` is generated from the
+metrics table.
+
+| Acceptance criterion | Evidence |
+|---|---|
+| The bench command runs unattended for each arm and task | `node bench/runner.ts --driver=fixture --attempts=1` ran 3 arms × 6 fixtures = 18 cells with no prompt; each cell copied a fresh worktree, applied `setup.patch`, committed it, ran the driver, ran the fixture's verify test, and wrote metrics. The Bun path was checked with `npx --yes bun bench/runner.ts --driver=fixture --task=token-ceil --arm=full --attempts=1 --no-doc` → `tests_pass=1 files=1` |
+| Results table exists for 3 arms × 6 tasks | `docs/bench.md`: 18 rows, code-fenced columns exactly the §17.4 metrics. Every row is labelled a rehearsal (`measured: false`) because the bundled `noop`/`fixture` drivers are not models |
+| `docs/design.md` states what worked, what didn't, tradeoffs | `docs/design.md`, including seven named failures and a tradeoff table |
+| Live model numbers | **Not produced.** No authenticated OpenCode/model session was available. The `BenchDriver` seam is the integration point; the headline claim is deliberately not published |
+
+Fixtures (`bench/fixtures/`): `crlf-fingerprint`, `nested-anchor`,
+`structural-cap`, `token-ceil`, `rank-recency`, `patch-dedupe`. Each has
+`fixture.json`, `setup.patch` (the bug), `fix.patch` (the reference fix), and
+`verify.test.ts`. They are regenerated from the current sources by
+`npm run fixtures` (`scripts/make-bench-fixtures.ts`); every replacement is
+asserted to match exactly once.
+
+Report CLI (`src/meter/report.ts`, `src/cli/index.ts`):
+
+```text
+node src/cli/index.ts report --vault bench/results/vault.db
+  → 18 runs, 18 rehearsal rows, 3 arms × 6 tasks
+node src/cli/index.ts report --vault bench/results/vault.db --json
+  → JSON with 18 runs and name totals
+node src/cli/index.ts report ... --run <run>/<arm>/<task> --out <file>
+  → one-run markdown written to the requested path
+```
+
+Unit/integration coverage: `test/unit/report.test.ts` (median, grouping,
+`measured` propagation, prefix/run filters, rehearsal column hiding, name-total
+fallback), `test/unit/score.test.ts` (tokenisation, overlap, threshold), and
+`test/integration/m4.test.ts` (one unattended fixture cell end-to-end in a temp
+root, results JSON + report + vault rows; unknown driver; `verify.enabled`
+behaves as the `nofp` switch).
+
+### Commands and observed results
+
+```text
+> npm test
+ℹ tests 96
+ℹ pass 96
+ℹ fail 0
+  diagnostic: verify_ms=3 for 20 candidates on a warm stat cache
+
+> npx --yes bun test
+94 pass
+0 fail
+Ran 94 tests across 24 files.
+
+> npx tsc --noEmit
+(no output)
+
+> npm run check:native
+native dependency check: ok (no native modules, no install scripts)
+
+> node bench/runner.ts --driver=fixture --attempts=1
+[bench] 18 cells, driver=fixture (rehearsal)
+[bench] results: bench/results/<timestamp>.json
+[bench] report: docs/bench.md
+
+> npx --yes bun bench/runner.ts --driver=fixture --task=token-ceil --arm=full --attempts=1 --no-doc
+[bench] full/token-ceil/a1: tests_pass=1 files=1
+```
+
+---
+
 ## Deviations from the spec (and why)
 
 Per §0: observed behaviour wins, the intent is kept, the difference is written
@@ -276,9 +396,9 @@ down.
    The plugin itself imports only Web-standard / Node built-ins and takes host
    services from `ctx`, so the Bun-only import (`bun:sqlite`) is isolated inside
    the storage adapter.
-4. **`test:bun` reports fewer tests than `node --test`** (currently 61 vs 63;
-   it was 40 vs 41 at M0). Bun's `node:test` shim does not count the file-level
-   entries for support files such as `test/helpers.ts` and
+4. **`test:bun` reports fewer tests than `node --test`** (currently 94 vs 96;
+   it was 61 vs 63 at M1 and 40 vs 41 at M0). Bun's `node:test` shim does not
+   count the file-level entries for support files such as `test/helpers.ts` and
    `test/plugin-host.ts`. No test is failing; the difference is in the shim's
    reporting, not in coverage.
 5. **Two small modules not named in §15** were added:
@@ -303,15 +423,67 @@ down.
    `binding.gyp` anywhere. The shipped plugin still has zero native modules and
    `npm install` runs no compiler. This keeps the guard's intent (§28.2) without
    failing on a dev-only transitive package.
+9. **`bun run bench` is spelled `node bench/runner.ts` (or `npx bun
+   bench/runner.ts`).** Bun is not installed globally on the build machine and
+   the project scripts are Node-first (deviation 3). The runner itself has no
+   Node-only dependency beyond the shared storage adapter; the Bun path was run
+   for one cell and produced the same result. The published table is generated
+   by the Node invocation recorded in `docs/bench.md`.
+10. **M4 does not publish model numbers.** The acceptance criterion asks for a
+    3 × 6 results table. The harness produces it, but the only bundled drivers
+    (`noop`, `fixture`) are rehearsals: `fixture` applies the reference patch,
+    it does not ask a model to find it. Every row carries `measured: false`,
+    `docs/bench.md` says so twice, and the headline claim is not stated. A live
+    driver must implement `BenchDriver` with an authenticated session; the seam
+    and all downstream scoring/reporting are in place.
+11. **Fixtures are generated by single byte-exact replacements, not real bug
+    commits.** This makes `setup.patch`/`fix.patch` reproducible and reviewable,
+    but the six tasks are one-line bugs. Real commits would exercise multi-file
+    classification and re-anchoring more honestly. The generator asserts that
+    each replacement occurs exactly once, so a source change cannot silently
+    produce an empty patch.
+12. **M3's “delete the vault mid-session” is tested as deleting the anchored
+    file.** An open SQLite handle keeps the rows in memory and Windows locks the
+    file, so deleting `vault.db` does not produce an observable “affected
+    drawers become stale” event. The failure mode the criterion is protecting
+    against — a drawer pointing at bytes that no longer exist — is covered by
+    the anchored-file test, which resolves to `stale` and does not throw.
+13. **The bench copies the working tree and runs `git init` instead of
+    `git clone`.** The repository is being built in one working tree with
+    uncommitted changes at every milestone; a clone would benchmark the last
+    commit, not the code under test. The copy takes top-level entries only
+    (skipping `.git`, `node_modules`, `.mortin`) and copies `bench/fixtures`
+    without `bench/work`/`bench/results`. The setup patch is committed before
+    the driver runs, so `git diff HEAD` counts only agent changes.
+14. **`reads_avoided` is always 0 in v1.** §17.4 defines it as `recall` hits on
+    files not read this turn. The recall tool does not yet record that split;
+    the runner reports the honest 0 rather than inferring it from unrelated
+    columns.
+15. **`verify.enabled` is an added config key.** §17.2 defines the `nofp` arm as
+    “injection on, fingerprints off” but does not name a switch. The key
+    defaults to `true` (full arm) and `false` skips the verification seam
+    entirely; `test/integration/m4.test.ts` asserts that a changed file leaves a
+    verified drawer untouched and that no `verify_candidates` metric is written.
+16. **The default compaction summary is a ledger, not prose.** It renders
+    sections only when rows exist and never writes a sentence without a drawer
+    claim or access path behind it (§11). This is intentional; it is also why
+    the “token usage drops” criterion needs a live A/B rather than an estimate.
 
 ---
 
-## Open items carried into M2
+## Open items
 
 - Runtime confirmation of §23.1/23.2 by loading the plugin in a real TUI
   session, and verifying that the native `read`/`grep` tools disappear. The
   contract is exercised through `FakeHost` and matches the v2.3.0 types.
-- The vault stores no source code; this is asserted by reviewing the schema
-  (no `content`/`text` column), not yet by a test. A CI assertion will be added
-  with the compaction/injection tests.
-- M2: compaction hook, deterministic summary, and sweep are not built yet.
+- M2 token-usage comparison against the default OpenCode compaction on the same
+  script. The deterministic summary and its budget are tested; the live A/B is
+  not.
+- M4 live-model bench rows (3 arms × 6 tasks with `measured: true`) and the
+  headline claim. The runner, scoring, fixtures and report are complete; only
+  the authenticated driver is missing.
+- The vault stores no source code, asserted by `test/unit/db.test.ts` against
+  the schema (no content/text/body/code/blob column), in addition to schema
+  review.
+- M5 inspector and M6 desktop host are explicitly out of scope until the user
+  asks (§16: “Stop here.”).
