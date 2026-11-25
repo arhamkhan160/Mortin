@@ -1,0 +1,8 @@
+[
+  { "event": "SessionStart", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "SessionStart", "source": "startup" }, "expect": { "event": "session.start" } },
+  { "event": "BeforeAgent", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "BeforeAgent", "prompt": "list paid orders" }, "expect": { "event": "prompt.submit" } },
+  { "event": "AfterTool", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "AfterTool", "tool_name": "read_file", "tool_input": { "absolute_path": "${ROOT}/src/orders.ts", "offset": 0, "limit": 2 }, "tool_response": { "llmContent": "..." } }, "expect": { "event": "tool.post", "tool": { "kind": "read", "path": "${ROOT}/src/orders.ts", "start": 1, "end": 2 }, "access": "src/orders.ts:1-2" } },
+  { "event": "AfterTool", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "AfterTool", "tool_name": "run_shell_command", "tool_input": { "command": "npm test" }, "tool_response": { "exitCode": 1 } }, "expect": { "event": "tool.post", "tool": { "kind": "exec", "cmd": "npm test", "exit": 1 }, "testRun": 0 } },
+  { "event": "PreCompress", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "PreCompress" }, "expect": { "event": "compact.pre", "stdout": "" } },
+  { "event": "BeforeAgent", "payload": { "session_id": "gm-1", "cwd": "${ROOT}", "hook_event_name": "BeforeAgent", "prompt": "continue" }, "expect": { "event": "prompt.submit", "stdout": "context", "full": true } }
+]

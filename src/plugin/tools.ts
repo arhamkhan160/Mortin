@@ -131,18 +131,24 @@ export function mortinTools(runtime: MortinRuntime): MortinToolInfo[] {
           line_end: { type: "integer", minimum: 1 },
           kind: {
             type: "string",
-            enum: ["fact", "gotcha", "dead_end", "hypothesis", "plan", "architecture"],
+            enum: ["fact", "gotcha", "dead_end", "hypothesis", "plan", "architecture", "exists"],
+            description: "exists = the symbol is defined in this file (needs symbol); it stays true while the symbol does",
           },
           status: { type: "string", enum: ["verified", "assumed"] },
           why: { ...STRING, description: "required when kind=dead_end" },
           depends_on: { type: "array", items: STRING },
+          shared: {
+            type: "boolean",
+            description: "store as a repository drawer, shown to every session and every agent that touches the file",
+          },
         },
         ["claim", "file"],
       ),
       execute: (raw, context) =>
         safe(async () => {
           const deps = depsFor(runtime, context);
-          const result = await rememberTool(deps, raw as RememberInput);
+          const { shared, ...input } = raw as RememberInput & { shared?: boolean };
+          const result = await rememberTool(deps, shared === true ? { ...input, task_id: null } : input);
           return {
             content: renderRemember(result),
             metadata: { id: result.id, status: result.status, fingerprint: result.fingerprint },

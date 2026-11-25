@@ -1,0 +1,7 @@
+[
+  { "event": "SessionStart", "payload": { "session_id": "cx-1", "transcript_path": null, "cwd": "${ROOT}", "hook_event_name": "SessionStart", "source": "startup", "model": "gpt" }, "expect": { "event": "session.start" } },
+  { "event": "UserPromptSubmit", "payload": { "session_id": "cx-1", "cwd": "${ROOT}", "hook_event_name": "UserPromptSubmit", "prompt": "why are refunds missing" }, "expect": { "event": "prompt.submit" } },
+  { "event": "PostToolUse", "payload": { "session_id": "cx-1", "cwd": "${ROOT}", "hook_event_name": "PostToolUse", "tool_name": "exec_command", "tool_input": { "command": ["bash", "-lc", "cat src/orders.ts"] }, "tool_response": { "exit_code": 0, "output": "..." } }, "expect": { "event": "tool.post", "tool": { "kind": "exec", "cmd": "cat src/orders.ts", "exit": 0 }, "access": "src/orders.ts:1-4" } },
+  { "event": "PostToolUse", "payload": { "session_id": "cx-1", "cwd": "${ROOT}", "hook_event_name": "PostToolUse", "tool_name": "apply_patch", "tool_input": { "input": "*** Begin Patch" }, "tool_response": {} }, "expect": { "event": "tool.post", "tool": { "kind": "edit" } } },
+  { "event": "PreCompact", "payload": { "session_id": "cx-1", "cwd": "${ROOT}", "hook_event_name": "PreCompact" }, "expect": { "event": "compact.pre", "stdout": "text" } }
+]
