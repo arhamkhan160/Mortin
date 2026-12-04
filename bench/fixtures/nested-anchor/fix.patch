@@ -1,0 +1,13 @@
+diff --git a/src/core/anchor.ts b/src/core/anchor.ts
+index 201642a..c564587 100644
+--- a/src/core/anchor.ts
++++ b/src/core/anchor.ts
+@@ -78,7 +78,7 @@ function braceBlockEnd(lines: readonly string[], start: number): number | null {
+         opened = true;
+       } else if (ch === "}") {
+         depth--;
+-        if (opened && depth <= 1) return li;
++        if (opened && depth === 0) return li;
+         if (depth < 0) return li;
+       }
+     }

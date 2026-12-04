@@ -1,0 +1,11 @@
+{
+  "id": "structural-cap",
+  "prompt": "Reading a file with many definitions floods the chest with auto facts and crowds out real claims. Restore the per-file cap.",
+  "setup": "bench/fixtures/structural-cap/setup.patch",
+  "verify": "node --test bench/fixtures/structural-cap/verify.test.ts",
+  "verify_test": "bench/fixtures/structural-cap/verify.test.ts",
+  "expected_root_cause": "extractStructuralFacts ignores maxFacts, so every definition line becomes an auto drawer instead of at most two",
+  "expected_files": [
+    "src/capture/structural.ts"
+  ]
+}

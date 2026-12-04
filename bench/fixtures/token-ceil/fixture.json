@@ -1,0 +1,11 @@
+{
+  "id": "token-ceil",
+  "prompt": "A short injection is undercounted and the chest sometimes exceeds the token budget. Restore the documented token approximation.",
+  "setup": "bench/fixtures/token-ceil/setup.patch",
+  "verify": "node --test bench/fixtures/token-ceil/verify.test.ts",
+  "verify_test": "bench/fixtures/token-ceil/verify.test.ts",
+  "expected_root_cause": "tokenEstimate floors chars/4 instead of rounding up, so short fragments are undercounted",
+  "expected_files": [
+    "src/inject/budget.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/src/guard/patch-size.ts b/src/guard/patch-size.ts
+index 67185f5..7b904ba 100644
+--- a/src/guard/patch-size.ts
++++ b/src/guard/patch-size.ts
+@@ -7,7 +7,7 @@ export interface PatchSizeCheck {
+ 
+ /** Soft guard: more files than the limit needs a justification-specific claim. */
+ export function checkPatchSize(files: readonly string[], limit: number): PatchSizeCheck {
+-  const unique = files.map((f) => f.trim()).filter((f) => f.length > 0);
++  const unique = new Set(files.map((f) => f.trim()).filter((f) => f.length > 0));
+   if (unique.size <= limit) {
+     return { allowed: true, files: unique.size, limit, message: `ok: ${unique.size} file(s) <= ${limit}` };
+   }

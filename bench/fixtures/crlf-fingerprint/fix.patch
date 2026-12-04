@@ -1,0 +1,13 @@
+diff --git a/src/core/fingerprint.ts b/src/core/fingerprint.ts
+index e243637..8000240 100644
+--- a/src/core/fingerprint.ts
++++ b/src/core/fingerprint.ts
+@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
+ 
+ /** Normalize line endings only (§9.1). Nothing else is normalized. */
+ export function normalizeLineEndings(text: string): string {
+-  return text;
++  return text.replace(/\r\n/g, "\n");
+ }
+ 
+ /** Split normalized text into lines. A trailing newline does not add a line. */

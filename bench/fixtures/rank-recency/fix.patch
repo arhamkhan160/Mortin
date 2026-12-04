@@ -1,0 +1,13 @@
+diff --git a/src/inject/rank.ts b/src/inject/rank.ts
+index fe860af..1133e09 100644
+--- a/src/inject/rank.ts
++++ b/src/inject/rank.ts
+@@ -7,7 +7,7 @@ export interface RankContext {
+ 
+ function recency(d: Drawer, min: number, max: number): number {
+   if (max <= min) return 1;
+-  return 0;
++  return (d.updated_at - min) / (max - min);
+ }
+ 
+ /**

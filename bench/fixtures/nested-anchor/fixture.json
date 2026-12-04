@@ -1,0 +1,11 @@
+{
+  "id": "nested-anchor",
+  "prompt": "A function with a nested block gets an anchor that ends at the nested closing brace, so editing a later line goes undetected. Fix the block scanner.",
+  "setup": "bench/fixtures/nested-anchor/setup.patch",
+  "verify": "node --test bench/fixtures/nested-anchor/verify.test.ts",
+  "verify_test": "bench/fixtures/nested-anchor/verify.test.ts",
+  "expected_root_cause": "braceBlockEnd returns at depth 1 as well as depth 0, so a nested closing brace ends the symbol range early",
+  "expected_files": [
+    "src/core/anchor.ts"
+  ]
+}
