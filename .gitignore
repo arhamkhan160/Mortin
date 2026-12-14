@@ -1,4 +1,8 @@
 node_modules/
 .mortin/
 bench/work/
+bench/results/
 *.tgz
+bench/competitors/
+web/dist/
+dist/
