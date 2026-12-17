@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install Mortin · memory for coding agents</title>
+  <meta name="description" content="Install Mortin in your repository with one command. It wires memory into Claude Code, Codex, Gemini CLI and Copilot CLI, and your code never leaves your machine.">
+  <meta property="og:title" content="Install Mortin">
+  <meta property="og:description" content="One command gives your coding agent a memory that checks the code first.">
+  <meta name="theme-color" content="#04060b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="Mortin home"><span class="brand__mark" aria-hidden="true"></span>mortin</a>
+    <nav aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#benchmark">Benchmark</a>
+      <a href="/#install">Install</a>
+    </nav>
+    <a class="btn btn--ghost btn--sm" href="/#benchmark">See the benchmark</a>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <div class="wrap page__grid">
+      <div>
+        <p class="eyebrow" data-enter>Install</p>
+        <h1 class="display" data-enter><span class="line">Memory in your repo</span> <span class="line">in <em>one command.</em></span></h1>
+        <p class="lede" data-enter>Mortin runs next to your agent, on your machine. No account, no key, and your code never leaves your computer.</p>
+
+        <ol class="quick" data-enter>
+          <li><div><h2>Run setup in your repository</h2><p>It finds the agents you use: Claude Code, Codex, Gemini CLI or Copilot CLI.</p></div></li>
+          <li><div><h2>Review what it adds</h2><p>Setup shows the hooks, the MCP server and a short instruction block as a diff, and writes them only when you answer yes.</p></div></li>
+          <li><div><h2>Start a new agent session</h2><p>Memory fills as the agent reads code. Every memory is checked against the code before it reaches the prompt.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="form" data-enter>
+        <h2>Run this in your repository</h2>
+        <div class="cmd">
+          <code id="cmd">npx mortin setup</code>
+          <button class="btn btn--solid btn--sm" type="button" data-copy="#cmd">Copy command</button>
+        </div>
+        <p class="form__note" aria-live="polite" data-copied></p>
+        <dl class="reqs">
+          <div><dt>Needs</dt><dd>Node 22.5 or newer, and git</dd></div>
+          <div><dt>One agent only</dt><dd><code>npx mortin setup --agent claude</code></dd></div>
+          <div><dt>Faster hooks</dt><dd><code>npm i -g mortin</code>, then <code>mortin setup</code></dd></div>
+          <div><dt>Check it works</dt><dd><code>npx mortin doctor</code></dd></div>
+        </dl>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__row">
+      <span class="brand brand--sm"><span class="brand__mark" aria-hidden="true"></span>mortin</span>
+      <span class="mono muted">Product names are trademarks of their owners.</span>
+      <span class="mono muted">© 2026 Mortin</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/install.js"></script>
+</body>
+</html>
