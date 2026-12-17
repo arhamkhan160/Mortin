@@ -13,11 +13,11 @@ colors:
   ink: "#0b0d10"
   ink-muted: "#4a5160"
   rule: "#d5d9e0"
-  tape: "#ffd400"
-  tape-hi: "#ffe14d"
+  tape: "#ffc915"
+  tape-hi: "#ffd84d"
   tape-ink: "#6b5000"
-  void: "#d3263b"
-  void-on-floor: "#ff6b7c"
+  void: "#e5480f"
+  void-on-floor: "#ff6a2b"
 typography:
   display:
     fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
@@ -133,7 +133,7 @@ components:
 
 **Creative North Star: "The Evidence Room"**
 
-Every memory is an exhibit. The site is a black evidence-room floor (the live Three.js scene behind all content) on which white write-on exhibit tags hang from a rail on string, sealed with yellow evidence tape across a code excerpt. When the code changes, the tape tears, a dark amber VOID residue shows on the tag, and a void red WITHHELD stamp lands over the code. Everything else is the paperwork of that room: ruled custody logs with times and signatures, a case-file ledger on white log paper, footnoted findings signed by the examiner.
+Every memory is an exhibit. The site is a black evidence-room floor (the live Three.js scene behind all content) on which white write-on exhibit tags hang from a rail on string, sealed with yellow evidence tape across a code excerpt. When the code changes, the tape tears, a dark amber VOID residue shows on the tag, and a burning orange WITHHELD stamp lands over the code. Everything else is the paperwork of that room: ruled custody logs with times and signatures, a case-file ledger on white log paper, footnoted findings signed by the examiner.
 
 Density is calm and procedural. Dark floor sections carry the narrative (hero, custody log, close); bright paper sections carry the proof (benchmark, install). The system is flat: depth belongs to the 3D scene alone, and the HTML layer is ink, rules and tape. Type does three distinct jobs and never swaps them: a tight grotesk for statements, stencil caps for labels and stamps, mono only for code and log data.
 
@@ -149,7 +149,7 @@ Density is calm and procedural. Dark floor sections carry the narrative (hero, c
 A two-surface evidence palette (black floor, white log paper) with a single yellow tape accent and a reserved red for failure.
 
 ### Primary
-- **Evidence Tape Yellow** (tape): primary actions, the selected terminal tab, the ledger badge for Mortin's own row, Mortin's column in the case table (tinted at 16%), argument highlights in terminal bodies, the tape band, text selection, and the logo tile (a black thunderbolt on a yellow rounded square). Black ink on it, never white.
+- **Evidence Tape Yellow** (tape): primary actions, the selected terminal tab, the ledger badge for Mortin's own row, Mortin's column in the case table (tinted at 16%), argument highlights in terminal bodies, the tape band, text selection, and the logo (the Mortin bolt with its plug base, yellow on black). Black ink on it, never white.
 - **Tape Highlight** (tape-hi): button hover, the focus ring on the floor, and the custody stamps set on the floor.
 - **Tape Amber Ink** (tape-ink): the yellow voice where text sits on paper (the examiner's signature, Mortin's column head in the case table, the "changed" entry in the tag's custody log) and the VOID residue left on the tag when the tape tears (85% opacity), because yellow itself fails contrast on white.
 
@@ -167,9 +167,11 @@ A two-surface evidence palette (black floor, white log paper) with a single yell
 ### Named Rules
 **The Tape Carries Black Ink Rule.** Yellow is a surface for black text. Text that needs to read as yellow on paper uses tape amber ink; yellow on the floor is reserved for stamps and focus.
 
-**The Red Means Broken Rule.** Void red marks a withheld or false memory, and nothing else. It never decorates and never marks Mortin's own results.
+**The Orange Means Broken Rule.** burning orange marks a withheld or false memory, and nothing else. It never decorates and never marks Mortin's own results.
 
-**The Black And Yellow Rule.** The brand is a black thunderbolt on yellow. Accents are tape yellow or its amber ink; blue is not part of the palette.
+**The Black And Yellow Rule.** The brand is the yellow Mortin bolt, a lightning bolt ending in a plug, on black. Accents are tape yellow, its amber ink, and burning orange as a hint (the bolt's bevel and live glow, link underlines, anything broken); blue is not part of the palette.
+
+**The Bolt Is The Seal Rule.** In the 3D scene each memory tag is clasped by an extruded Mortin bolt plugged into its tape. It breathes a soft orange glow while the memory is valid and pops out when the code changes; the glow never appears on anything else.
 
 ## Typography
 
@@ -229,7 +231,7 @@ Blunt, tape-coloured, one kind.
 The install command as a copyable exhibit: a floor-coloured field with a strong floor rule outline (6px corners), the command in mono with a muted `$ ` prompt, and the primary button docked inside. A paper variant uses a white field, paper rule outline and ink text. A mono line below announces the copy result politely.
 
 ### Navigation
-A fixed 64px bar (56px on phones) on 94% floor with a bottom floor rule. Over paper sections it switches to 96% paper with ink and paper rule, crossfading in 240ms. Wordmark: the logo (black thunderbolt on a tape-yellow square, 5/28 corner) at 24px beside "mortin" in Archivo 700. Links underline by drawing a 1px line left to right on hover (260ms, ease-out). The small primary button sits at the end.
+A fixed 64px bar (56px on phones) on 94% floor with a bottom floor rule. Over paper sections it switches to 96% paper with ink and paper rule, crossfading in 240ms. Wordmark: the yellow bolt-and-plug mark (16x34px, plug ribs cut in floor colour) beside "Mortin" in Archivo 700, tape yellow; over paper the mark takes an ink outline and the word turns ink. Links underline by drawing a 1px line left to right on hover (260ms, ease-out). The small primary button sits at the end.
 
 ### Custody log entry (signature)
 A ruled log row on the floor: a 92px left column with a mono timestamp above a stencil stamp in tape highlight (WITHHELD in void-on-floor), and a body with a 24px title, chalk-body text, and a signature line in mono reading "Signed" followed by the signer in stencil caps, above a dashed rule.
@@ -260,7 +262,7 @@ Entrances rise 16px and fade (700-900ms, cubic-bezier(0.16, 1, 0.3, 1), 80ms sta
 - **Do** let the 3D scene be the only source of depth and imagery; textures are drawn live on canvas.
 
 ### Don't:
-- **Don't** use void red for anything except a withheld or false memory.
+- **Don't** use burning orange for anything except a withheld or false memory.
 - **Don't** introduce blue or any second accent hue; the palette is black, white and yellow, with red reserved.
 - **Don't** add glow, glass, backdrop blur or colour gradients.
 - **Don't** give HTML surfaces drop shadows or floating cards; use rules and flat panels.

@@ -172,13 +172,13 @@
       "tape": {
         "role": "primary",
         "displayName": "Evidence Tape Yellow",
-        "canonical": "#ffd400",
+        "canonical": "#ffc915",
         "tonalRamp": [
           "#4c4000",
           "#806a00",
           "#b29400",
-          "#ffd400",
-          "#ffe14d",
+          "#ffc915",
+          "#ffd84d",
           "#ffec8f",
           "#fff5c2",
           "#fffbe5"
@@ -187,12 +187,12 @@
       "tape-hi": {
         "role": "primary",
         "displayName": "Tape Highlight",
-        "canonical": "#ffe14d",
+        "canonical": "#ffd84d",
         "tonalRamp": [
           "#4c4417",
           "#807026",
           "#b29e36",
-          "#ffe14d",
+          "#ffd84d",
           "#ffea82",
           "#fff2b1",
           "#fff8d4",
@@ -217,12 +217,12 @@
       "void": {
         "role": "secondary",
         "displayName": "Void Red",
-        "canonical": "#d3263b",
+        "canonical": "#e5480f",
         "tonalRamp": [
           "#3f0b12",
           "#6a131e",
           "#941b29",
-          "#d3263b",
+          "#e5480f",
           "#e06776",
           "#eca0a9",
           "#f4cbd0",
@@ -232,12 +232,12 @@
       "void-on-floor": {
         "role": "secondary",
         "displayName": "Void Red on Floor",
-        "canonical": "#ff6b7c",
+        "canonical": "#ff6a2b",
         "tonalRamp": [
           "#4c2025",
           "#80363e",
           "#b24b57",
-          "#ff6b7c",
+          "#ff6a2b",
           "#ff97a3",
           "#ffbec5",
           "#ffdbe0",
@@ -339,7 +339,7 @@
       "refersTo": "button-primary",
       "description": "The one button: tape yellow, black ink, near-square.",
       "html": "<button class=\"ds-btn\">Copy command</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--tape,#ffd400);color:var(--ink,#0b0d10);font:700 15px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms,transform 120ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:hover{background:var(--tape-hi,#ffe14d)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--tape-hi,#ffe14d);outline-offset:3px}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--tape,#ffc915);color:var(--ink,#0b0d10);font:700 15px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms,transform 120ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:hover{background:var(--tape-hi,#ffd84d)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--tape-hi,#ffd84d);outline-offset:3px}"
     },
     {
       "name": "Large Button",
@@ -347,7 +347,7 @@
       "refersTo": "button-lg",
       "description": "Closing call to action.",
       "html": "<button class=\"ds-btn-lg\">Install Mortin</button>",
-      "css": ".ds-btn-lg{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:0;border-radius:4px;background:#ffd400;color:#0b0d10;font:700 17px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms}.ds-btn-lg:hover{background:#ffe14d}.ds-btn-lg:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}"
+      "css": ".ds-btn-lg{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:0;border-radius:4px;background:#ffc915;color:#0b0d10;font:700 17px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms}.ds-btn-lg:hover{background:#ffd84d}.ds-btn-lg:focus-visible{outline:2px solid #ffd84d;outline-offset:3px}"
     },
     {
       "name": "Command Field",
@@ -355,13 +355,13 @@
       "refersTo": "command-field",
       "description": "Copyable install command with docked primary button.",
       "html": "<div class=\"ds-cmd\"><code>npx mortin setup</code><button class=\"ds-cmd-btn\">Copy command</button></div>",
-      "css": ".ds-cmd{display:flex;align-items:center;gap:8px;max-width:520px;padding:6px 6px 6px 18px;border:1px solid #3a414d;border-radius:6px;background:#0b0d10}.ds-cmd code{flex:1;font:400 15px/1.6 \"Martian Mono\",ui-monospace,monospace;color:#e9ecf1}.ds-cmd code::before{content:\"$ \";color:#9aa3b2}.ds-cmd-btn{min-height:48px;padding:0 20px;border:0;border-radius:4px;background:#ffd400;color:#0b0d10;font:700 15px/1 \"Archivo\",sans-serif;cursor:pointer}.ds-cmd-btn:hover{background:#ffe14d}.ds-cmd-btn:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}"
+      "css": ".ds-cmd{display:flex;align-items:center;gap:8px;max-width:520px;padding:6px 6px 6px 18px;border:1px solid #3a414d;border-radius:6px;background:#0b0d10}.ds-cmd code{flex:1;font:400 15px/1.6 \"Martian Mono\",ui-monospace,monospace;color:#e9ecf1}.ds-cmd code::before{content:\"$ \";color:#9aa3b2}.ds-cmd-btn{min-height:48px;padding:0 20px;border:0;border-radius:4px;background:#ffc915;color:#0b0d10;font:700 15px/1 \"Archivo\",sans-serif;cursor:pointer}.ds-cmd-btn:hover{background:#ffd84d}.ds-cmd-btn:focus-visible{outline:2px solid #ffd84d;outline-offset:3px}"
     },
     {
       "name": "Top Bar",
       "kind": "nav",
       "description": "Fixed bar: logo, text links with drawn underline, small primary button.",
-      "html": "<header class=\"ds-bar\"><a class=\"ds-mark\" href=\"#\"><svg viewBox=\"0 0 28 28\" width=\"24\" height=\"24\"><rect width=\"28\" height=\"28\" rx=\"5\" fill=\"#ffd400\"/><path fill=\"#0b0d10\" d=\"M16.5 3 6 16h7l-2.5 9L22 11.5h-7.2z\"/></svg>mortin</a><nav><a href=\"#\">How it works</a><a href=\"#\">Benchmark</a><a href=\"#\">Docs</a></nav></header>",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-mark\" href=\"#\"><svg viewBox=\"0 0 28 28\" width=\"24\" height=\"24\"><rect width=\"28\" height=\"28\" rx=\"5\" fill=\"#ffc915\"/><path fill=\"#0b0d10\" d=\"M16.5 3 6 16h7l-2.5 9L22 11.5h-7.2z\"/></svg>mortin</a><nav><a href=\"#\">How it works</a><a href=\"#\">Benchmark</a><a href=\"#\">Docs</a></nav></header>",
       "css": ".ds-bar{display:flex;align-items:center;gap:32px;min-height:64px;padding:0 24px;background:rgba(11,13,16,0.94);border-bottom:1px solid #262b33;color:#e9ecf1;font:400 15px/1.6 \"Archivo\",sans-serif}.ds-mark{display:inline-flex;align-items:center;gap:10px;margin-right:auto;font-weight:700;font-size:19px;letter-spacing:-0.02em;color:inherit;text-decoration:none}.ds-bar nav{display:flex;gap:28px}.ds-bar nav a{color:inherit;text-decoration:none;padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size 260ms cubic-bezier(0.16,1,0.3,1)}.ds-bar nav a:hover,.ds-bar nav a:focus-visible{background-size:100% 1px;outline:none}"
     },
     {
@@ -370,14 +370,14 @@
       "refersTo": "custody-stamp",
       "description": "Ruled custody row: mono time, stencil stamp, title, signature.",
       "html": "<div class=\"ds-entry\"><p class=\"ds-when\"><time>16:05</time><span class=\"ds-stamp ds-void\">Withheld</span></p><div><h3>The code changed, so the memory is held back.</h3><p class=\"ds-sig\">Signed <span>mortin</span></p></div></div>",
-      "css": ".ds-entry{max-width:560px;display:grid;grid-template-columns:92px 1fr;column-gap:24px;padding:22px 0;background:#0b0d10;color:#e9ecf1;border-top:1px solid #9aa3b2;border-bottom:1px solid #262b33;font-family:\"Archivo\",sans-serif}.ds-when{display:grid;gap:10px;align-content:start;margin:0;font:400 13px/1 \"Martian Mono\",monospace;color:#9aa3b2}.ds-stamp{font:800 22px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#ffe14d}.ds-void{color:#ff6b7c}.ds-entry h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-0.02em}.ds-sig{margin:18px 0 0;padding-top:8px;border-top:1px dashed #262b33;font:400 12px/1.4 \"Martian Mono\",monospace;color:#9aa3b2}.ds-sig span{margin-left:6px;font:800 17px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#e9ecf1}"
+      "css": ".ds-entry{max-width:560px;display:grid;grid-template-columns:92px 1fr;column-gap:24px;padding:22px 0;background:#0b0d10;color:#e9ecf1;border-top:1px solid #9aa3b2;border-bottom:1px solid #262b33;font-family:\"Archivo\",sans-serif}.ds-when{display:grid;gap:10px;align-content:start;margin:0;font:400 13px/1 \"Martian Mono\",monospace;color:#9aa3b2}.ds-stamp{font:800 22px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#ffd84d}.ds-void{color:#ff6a2b}.ds-entry h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-0.02em}.ds-sig{margin:18px 0 0;padding-top:8px;border-top:1px dashed #262b33;font:400 12px/1.4 \"Martian Mono\",monospace;color:#9aa3b2}.ds-sig span{margin-left:6px;font:800 17px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#e9ecf1}"
     },
     {
       "name": "Ledger Row with Meter",
       "kind": "card",
       "description": "Case-file table on paper: stencil head over 2px ink rule, flat meters.",
-      "html": "<table class=\"ds-ledger\"><thead><tr><th>Tool</th><th>False memories served</th></tr></thead><tbody><tr><td><span class=\"ds-us\">Mortin</span></td><td><div class=\"ds-meter\"><i style=\"--v:0.02\"></i><b>0 of 300</b></div></td></tr><tr><td>Plain notes</td><td><div class=\"ds-meter\"><i style=\"--v:0.6;--c:#d3263b\"></i><b>12.0%</b></div></td></tr></tbody></table>",
-      "css": ".ds-ledger{width:100%;border-collapse:collapse;background:#f5f6f7;color:#0b0d10;font:400 16px/1.6 \"Archivo\",sans-serif}.ds-ledger th{text-align:left;font:800 15px/1.2 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#4a5160;padding:0 16px 12px 0;border-bottom:2px solid #0b0d10}.ds-ledger td{padding:16px 16px 16px 0;border-bottom:1px solid #d5d9e0}.ds-us{display:inline-block;padding:4px 10px 3px;background:#ffd400;border-radius:2px;transform:rotate(-1.5deg);font-weight:600}.ds-meter{display:grid;grid-template-columns:1fr 7.5em;align-items:center;gap:14px}.ds-meter i{display:block;height:10px;background:#d5d9e0;border-radius:1px;position:relative;overflow:hidden}.ds-meter i::after{content:\"\";position:absolute;inset:0;background:var(--c,#0b0d10);transform-origin:left;transform:scaleX(var(--v))}.ds-meter b{font:500 14px/1.3 \"Martian Mono\",monospace;font-variant-numeric:tabular-nums;text-align:right}"
+      "html": "<table class=\"ds-ledger\"><thead><tr><th>Tool</th><th>False memories served</th></tr></thead><tbody><tr><td><span class=\"ds-us\">Mortin</span></td><td><div class=\"ds-meter\"><i style=\"--v:0.02\"></i><b>0 of 300</b></div></td></tr><tr><td>Plain notes</td><td><div class=\"ds-meter\"><i style=\"--v:0.6;--c:#e5480f\"></i><b>12.0%</b></div></td></tr></tbody></table>",
+      "css": ".ds-ledger{width:100%;border-collapse:collapse;background:#f5f6f7;color:#0b0d10;font:400 16px/1.6 \"Archivo\",sans-serif}.ds-ledger th{text-align:left;font:800 15px/1.2 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#4a5160;padding:0 16px 12px 0;border-bottom:2px solid #0b0d10}.ds-ledger td{padding:16px 16px 16px 0;border-bottom:1px solid #d5d9e0}.ds-us{display:inline-block;padding:4px 10px 3px;background:#ffc915;border-radius:2px;transform:rotate(-1.5deg);font-weight:600}.ds-meter{display:grid;grid-template-columns:1fr 7.5em;align-items:center;gap:14px}.ds-meter i{display:block;height:10px;background:#d5d9e0;border-radius:1px;position:relative;overflow:hidden}.ds-meter i::after{content:\"\";position:absolute;inset:0;background:var(--c,#0b0d10);transform-origin:left;transform:scaleX(var(--v))}.ds-meter b{font:500 14px/1.3 \"Martian Mono\",monospace;font-variant-numeric:tabular-nums;text-align:right}"
     },
     {
       "name": "Terminal Tabs",
@@ -385,19 +385,19 @@
       "refersTo": "terminal-tab-selected",
       "description": "Stencil tabs; selected tab is tape.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Run</button><button role=\"tab\" aria-selected=\"false\">Config</button></div>",
-      "css": ".ds-tabs{display:flex;gap:2px;padding:6px;background:#0b0d10;border-radius:6px}.ds-tabs button{min-height:44px;padding:0 14px;border:0;border-radius:3px;background:none;color:#9aa3b2;font:800 15px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:color 160ms,background 160ms}.ds-tabs button:hover{color:#e9ecf1}.ds-tabs button:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}.ds-tabs button[aria-selected=true]{background:#ffd400;color:#0b0d10}"
+      "css": ".ds-tabs{display:flex;gap:2px;padding:6px;background:#0b0d10;border-radius:6px}.ds-tabs button{min-height:44px;padding:0 14px;border:0;border-radius:3px;background:none;color:#9aa3b2;font:800 15px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:color 160ms,background 160ms}.ds-tabs button:hover{color:#e9ecf1}.ds-tabs button:focus-visible{outline:2px solid #ffd84d;outline-offset:3px}.ds-tabs button[aria-selected=true]{background:#ffc915;color:#0b0d10}"
     },
     {
       "name": "Tape Band",
       "kind": "custom",
       "description": "Rotated evidence tape strip between paper sections.",
       "html": "<div class=\"ds-tape\"><span>Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin</span></div>",
-      "css": ".ds-tape{background:#f5f6f7;overflow:hidden;padding:12px 0}.ds-tape span{display:block;width:max-content;margin-left:-2%;padding:10px 0 8px;background:#ffd400;color:#0b0d10;transform:rotate(-1.2deg);font:700 18px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.14em;text-transform:uppercase;white-space:nowrap}"
+      "css": ".ds-tape{background:#f5f6f7;overflow:hidden;padding:12px 0}.ds-tape span{display:block;width:max-content;margin-left:-2%;padding:10px 0 8px;background:#ffc915;color:#0b0d10;transform:rotate(-1.2deg);font:700 18px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.14em;text-transform:uppercase;white-space:nowrap}"
     }
   ],
   "narrative": {
     "northStar": "The Evidence Room",
-    "overview": "**Creative North Star: \"The Evidence Room\"**\n\nEvery memory is an exhibit. The site is a black evidence-room floor (the live Three.js scene behind all content) on which white write-on exhibit tags hang from a rail on string, sealed with yellow evidence tape across a code excerpt. When the code changes, the tape tears, a dark amber VOID residue shows on the tag, and a void red WITHHELD stamp lands over the code. Everything else is the paperwork of that room: ruled custody logs with times and signatures, a case-file ledger on white log paper, footnoted findings signed by the examiner.\n\nDensity is calm and procedural. Dark floor sections carry the narrative (hero, custody log, close); bright paper sections carry the proof (benchmark, install). The system is flat: depth belongs to the 3D scene alone, and the HTML layer is ink, rules and tape. Type does three distinct jobs and never swaps them: a tight grotesk for statements, stencil caps for labels and stamps, mono only for code and log data.",
+    "overview": "**Creative North Star: \"The Evidence Room\"**\n\nEvery memory is an exhibit. The site is a black evidence-room floor (the live Three.js scene behind all content) on which white write-on exhibit tags hang from a rail on string, sealed with yellow evidence tape across a code excerpt. When the code changes, the tape tears, a dark amber VOID residue shows on the tag, and a burning orange WITHHELD stamp lands over the code. Everything else is the paperwork of that room: ruled custody logs with times and signatures, a case-file ledger on white log paper, footnoted findings signed by the examiner.\n\nDensity is calm and procedural. Dark floor sections carry the narrative (hero, custody log, close); bright paper sections carry the proof (benchmark, install). The system is flat: depth belongs to the 3D scene alone, and the HTML layer is ink, rules and tape. Type does three distinct jobs and never swaps them: a tight grotesk for statements, stencil caps for labels and stamps, mono only for code and log data.",
     "keyCharacteristics": [
       "Black and yellow: black floor and white paper alternate; yellow tape is the only accent that acts. No blue anywhere.",
       "Red means one thing: a broken seal or a false memory.",
@@ -412,8 +412,8 @@
         "section": "colors"
       },
       {
-        "name": "The Red Means Broken Rule",
-        "body": "Void red marks a withheld or false memory, and nothing else. It never decorates and never marks Mortin's own results.",
+        "name": "The Orange Means Broken Rule",
+        "body": "burning orange marks a withheld or false memory, and nothing else. It never decorates and never marks Mortin's own results.",
         "section": "colors"
       },
       {
@@ -446,7 +446,7 @@
       "**Do** let the 3D scene be the only source of depth and imagery; textures are drawn live on canvas."
     ],
     "donts": [
-      "**Don't** use void red for anything except a withheld or false memory.",
+      "**Don't** use burning orange for anything except a withheld or false memory.",
       "**Don't** introduce blue or any second accent hue; the palette is black, white and yellow, with red reserved.",
       "**Don't** add glow, glass, backdrop blur or colour gradients.",
       "**Don't** give HTML surfaces drop shadows or floating cards; use rules and flat panels.",

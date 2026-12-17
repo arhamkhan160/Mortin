@@ -2,13 +2,15 @@ import * as THREE from 'three';
 
 // One exhibit tag on a rail, sealed to its code with tamper tape. Scroll position `t`:
 // 0 hero, 1 recorded, 2 checked, 3 moved, 4 code changed (seal tears), 5 close (the whole rack).
+// The seal's clasp is the Mortin bolt, plugged into the tape: it glows while the memory is live
+// and pops out when the code changes.
 
 const W = 1, H = 1.56, DEPTH = 0.008, HOLE_Y = H / 2 - 0.12, RAIL_Y = 1.45;
 const TW = W, TH = 0.19, JAG = 0.035;
 const PX = 1024, PY = Math.round(PX * H / W);
 const TAPE_Y_PX = 1032, TAPE_Y = H / 2 - (TAPE_Y_PX / PY) * H;
 
-const INK = '#0b0d10', INK2 = '#4a5160', PAPER = '#f5f6f7', TAPE = '#ffd400';
+const INK = '#0b0d10', INK2 = '#4a5160', PAPER = '#f5f6f7', TAPE = '#ffc915', BURN = '#e5480f';
 const SANS = 'Archivo', MONO = '"Martian Mono"', STENCIL = '"Big Shoulders Stencil Display"';
 
 const MAIN = { id: 'd-0001', file: 'src/orders.ts', line: 4, agent: 'claude', sealed: '12 DEC 14:02', claim: ['Refund window', 'is 30 days.'],
@@ -70,7 +72,7 @@ function drawTag(ctx, tag, rows, scale = 1) {
   // tamper residue: only visible once the tape is pulled
   ctx.save();
   ctx.beginPath(); ctx.rect(0, TAPE_Y_PX - (TH / H) * PY / 2, PX, (TH / H) * PY); ctx.clip();
-  ctx.fillStyle = 'rgba(107,80,0,0.85)'; ctx.font = `800 64px ${STENCIL}`;
+  ctx.fillStyle = 'rgba(163,52,8,0.85)'; ctx.font = `800 64px ${STENCIL}`;
   for (let x = -40; x < PX; x += 190) ctx.fillText('VOID', x + ((x / 190) % 2 ? 0 : 20), TAPE_Y_PX + 24);
   ctx.restore();
 
@@ -86,7 +88,7 @@ function drawTag(ctx, tag, rows, scale = 1) {
     if (!time) continue;
     ctx.font = `400 28px ${MONO}`; ctx.fillStyle = INK2; ctx.fillText(time, L, y);
     ctx.fillStyle = INK; ctx.font = `600 32px ${SANS}`; ctx.fillText(what, L + 170, y);
-    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = what === 'changed' ? '#6b5000' : INK; ctx.fillText(note, L + 430, y);
+    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = what === 'changed' ? BURN : INK; ctx.fillText(note, L + 430, y);
   }
   ctx.restore();
 }
@@ -131,7 +133,7 @@ function tapeHalf(side) {
 function drawStamp(c) {
   const ctx = c.getContext('2d');
   ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, c.width, c.height);
-  const VOID = '#d3263b';
+  const VOID = BURN;
   ctx.strokeStyle = VOID; ctx.lineWidth = 12; ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
   ctx.fillStyle = VOID; ctx.font = `800 150px ${STENCIL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('WITHHELD', c.width / 2, 120);
@@ -139,6 +141,24 @@ function drawStamp(c) {
   // worn rubber: knock out specks
   ctx.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < 900; i++) { ctx.beginPath(); ctx.arc(Math.random() * c.width, Math.random() * c.height, Math.random() * 3.2, 0, 7); ctx.fill(); }
+}
+
+function logoBolt() {
+  const S = 0.0024, P = (x, y) => new THREE.Vector2((x - 48) * S, (110 - y) * S);
+  const shape = pts => new THREE.Shape(pts.map(([x, y]) => P(x, y)));
+  const opts = { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 2 };
+  const face = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.42, metalness: 0.1, emissive: 0xff7a1a, emissiveIntensity: 0 });
+  const side = new THREE.MeshStandardMaterial({ color: 0xe5480f, roughness: 0.45, metalness: 0.2, emissive: 0xe5480f, emissiveIntensity: 0 });
+  const g = new THREE.Group();
+  [[[82, 0], [14, 118], [50, 118], [40, 150], [56, 150], [86, 72], [54, 72]],
+   [[34, 150], [62, 150], [62, 184], [34, 184]],
+   [[42, 184], [54, 184], [49, 220]]].forEach(pts => {
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape(pts), opts), [face, side]); m.castShadow = true; g.add(m);
+  });
+  const rib = new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 0.6 });
+  [158, 166, 174].forEach(y => { const b = new THREE.Mesh(new THREE.BoxGeometry(20 * S, 3 * S, 0.01), rib); b.position.set(0, (110 - y - 1.5) * S, 0.04); g.add(b); });
+  g.userData = { face, side };
+  return g;
 }
 
 function stampMesh() {
@@ -207,11 +227,15 @@ export function createScene(canvas) {
   const tapeL = tapeHalf(-1), tapeR = tapeHalf(1);
   hero.body.add(tapeL, tapeR);
   const stamp = stampMesh(); hero.body.add(stamp);
+  const SEAT = new THREE.Vector3(0.3, TAPE_Y + 0.04, DEPTH / 2 + 0.03);
+  const bolt = logoBolt(); bolt.position.copy(SEAT); bolt.rotation.z = -0.08; hero.body.add(bolt);
+  const glow = new THREE.PointLight(0xff7a1a, 0, 0.9, 1.6); glow.position.set(SEAT.x, SEAT.y, 0.16); hero.body.add(glow);
 
   const rack = RACK.map(r => {
     const tex = tagTexture(r.tag, 2, 512).tex;
     const h = hang(r.x, r.len, tex);
     h.body.add(tapeHalf(-1), tapeHalf(1));
+    const b = logoBolt(); b.position.set(0.3, TAPE_Y + 0.04, DEPTH / 2 + 0.03); b.rotation.z = -0.08; h.body.add(b);
     h.hidden = !!r.hidden; h.phase = r.x * 1.7;
     return h;
   });
@@ -222,10 +246,10 @@ export function createScene(canvas) {
     drawStamp(stamp.material.map.image); stamp.material.map.needsUpdate = true; RACK.forEach((r, i) => drawTag(rack[i].body.children[0].material[0].map.image.getContext('2d'), r.tag, 2, 0.5));
     rack.forEach(h => { h.body.children[0].material[0].map.needsUpdate = true; });
     [tapeL, tapeR].forEach((t, i) => { const fresh = tapeHalf(i ? 1 : -1); t.children[0].material.map = fresh.children[0].material.map; });
-    rack.forEach(h => h.body.children.slice(2).forEach((t, i) => { const fresh = tapeHalf(i ? 1 : -1); t.children[0].material.map = fresh.children[0].material.map; }));
+    rack.forEach(h => h.body.children.slice(2, 4).forEach((t, i) => { const fresh = tapeHalf(i ? 1 : -1); t.children[0].material.map = fresh.children[0].material.map; }));
   });
 
-  let t = 0, rows = 1, swapped = false, px = 0, py = 0, last = 0;
+  let t = 0, rows = 1, swapped = false, px = 0, py = 0, last = 0, live = 1;
 
   function frameCamera() {
     const aspect = camera.aspect, tanH = Math.tan(THREE.MathUtils.degToRad(15));
@@ -265,6 +289,11 @@ export function createScene(canvas) {
       const s = swap ? 0 : smooth(3.8, 4.05, t);
       stamp.material.opacity = s * 0.92; stamp.scale.setScalar(1.18 - 0.18 * s);
       rack.forEach(h => { h.pivot.visible = t > 4.5; });
+      // the clasp pops out as the tape tears; a new memory gets a fresh, live bolt
+      const pop = swap ? 0 : smooth(3.4, 3.9, t);
+      bolt.position.set(SEAT.x + pop * 0.35, SEAT.y - pop * pop * 1.4, SEAT.z + pop * 0.35);
+      bolt.rotation.set(pop * 0.9, pop * 1.6, -0.08 - pop * 2.4);
+      live = 1 - pop;
     },
     frame(time, still) {
       const dt = Math.min(0.05, (time - last) / 1000 || 0.016); last = time;
@@ -275,6 +304,10 @@ export function createScene(canvas) {
       hero.pivot.rotation.z = hero.angle * 0.12 + idle;
       hero.pivot.rotation.y = (still ? 0 : px * 0.22) + Math.sin(time / 2300) * (still ? 0 : 0.05);
       rack.forEach(h => { h.pivot.rotation.z = still ? 0 : Math.sin(time / 1900 + h.phase) * 0.03; h.pivot.rotation.y = still ? 0 : Math.sin(time / 2600 + h.phase) * 0.12; });
+      // live current: a slow orange breath in the bolt while the memory is valid
+      const hum = live * (still ? 0.6 : 0.45 + 0.25 * Math.sin(time / 420) + 0.1 * Math.sin(time / 97));
+      bolt.userData.face.emissiveIntensity = hum * 0.12; bolt.userData.side.emissiveIntensity = hum * 0.45;
+      glow.intensity = hum * 0.55;
       frameCamera();
       renderer.render(scene, camera);
     },
