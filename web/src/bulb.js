@@ -69,7 +69,8 @@ export function mountBulb(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   // opaque, in the page colour: the still picture behind it shows only if WebGL draws nothing
   renderer.setClearColor(0x0c0b09, 1);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // a full-screen layer behind text: 1.5x is sharp enough on Retina and 3x phones, at half the 2x fill cost
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.debug.onShaderError = () => glowEl.classList.add('is-still');
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

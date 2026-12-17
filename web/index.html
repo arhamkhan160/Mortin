@@ -74,11 +74,11 @@
   </div>
 </header>
 
-<div class="world" data-scene aria-hidden="true"><canvas class="bulb"></canvas></div>
 <div class="flash" aria-hidden="true"></div>
 
 <main id="top">
   <section class="hero hero--product" data-enter aria-labelledby="hero-h">
+    <div class="world" data-scene aria-hidden="true"><canvas class="bulb"></canvas></div>
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
@@ -276,6 +276,7 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
           <h2 id="faq-h">Questions about Mortin</h2>
           <p class="muted">What people ask before they let an agent rely on it.</p>
           <a class="link ic-chip" href="https://github.com/arhamkhan160/Mortin"><img class="ic ic-28" src="/icons/github.svg" alt="" width="28" height="27">Read the source on GitHub</a>
+          <a class="btn btn--primary" href="install.html#prompt">Copy the agent prompt<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Where does Mortin store memory?</h3><p>In a .mortin folder inside your repository, on your machine. Nothing is sent anywhere.</p></div>
@@ -315,8 +316,6 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
     </div>
   </div>
 </footer>
-<!-- scrolling through this run past the footer bursts the bulb and opens the download page -->
-<div class="burst-run" aria-hidden="true"></div>
 
 <script type="module" src="/kit/system.js"></script>
 <script type="module" src="/kit/motion/motion.js"></script>

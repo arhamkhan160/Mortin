@@ -18,26 +18,31 @@ const spots = {
   how: { x: 0.5, y: -0.02, s: 1.1 },
   benchmark: { x: 0.62, y: 0.1, s: 1.35 },
   install: { x: 0.6, y: -0.05, s: 1.1 },
-  faq: { x: -0.55, y: 0, s: 1.15 },
+  faq: { x: -0.72, y: 0.05, s: 1.0 },
   contact: { x: 0, y: 0.1, s: 1.6 },
 };
 const scenes = [document.querySelector('.hero'), ...document.querySelectorAll('main > section:not(.hero)'), document.getElementById('contact')];
 const ids = ['top', ...scenes.slice(1).map(el => el.id)];
-const run = document.querySelector('.burst-run');
+const foot = document.getElementById('contact');
+// a reload starts at the top: restored at the foot, the page would open inside the burst's light
+history.scrollRestoration = 'manual';
+let leaving = false, input = -1e9;
+for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, () => { input = performance.now(); }, { passive: true });
 const ease = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 function place() {
   const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
   // the section the screen is in, and how far the next one has come up
   let i = 0;
-  while (i < scenes.length - 1 && scenes[i + 1].getBoundingClientRect().top <= innerHeight) i++;
+  while (i < scenes.length - 1 && scenes[i + 1].getBoundingClientRect().top < innerHeight - 1) i++;
   const next = scenes[i + 1], t = next ? ease(Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / innerHeight))) : 0;
   const a = spots[ids[i]], b = next ? spots[ids[i + 1]] : a;
   const narrow = innerWidth < 768;
   // between two sections the bulb lunges at the viewer and whips round, then settles in its new place
   const lunge = Math.sin(Math.PI * t);
   // the run past the footer: scrolling through it bursts the bulb
-  const r = run.getBoundingClientRect(), burst = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height));
+  const runH = parseFloat(getComputedStyle(foot).paddingBottom) - 48, runTop = foot.getBoundingClientRect().bottom - runH;
+  const burst = Math.min(1, Math.max(0, (innerHeight - runTop) / runH));
   const at = {
     glow: 0.25 + 1.25 * p,
     x: mix(a.x, b.x, t) * (narrow ? 0.15 : 1), y: mix(a.y, b.y, t) + (narrow ? 0.12 : 0) - lunge * 0.15,
@@ -46,13 +51,13 @@ function place() {
     burst,
   };
   document.documentElement.style.setProperty('--flash', Math.max(0, (burst - 0.35) / 0.65) ** 2);
-  if (burst > 0.985 && !leaving) leave();
+  // only a visitor's own scroll leaves: a restored scroll position (a reload at the foot) or a jump link never does
+  if (burst > 0.985 && !leaving && performance.now() - input < 800) leave();
   // reduced motion: the bulb still brightens with scroll but stays where it is
   if (reduce) { at.s = 1.1 * (1 + burst * 0.6); at.x = narrow ? 0 : 0.5; at.y = 0; at.s = 1.1; }
   bulb?.set(at);
 }
 // at the burst's end the light fills the screen and the download page opens out of it
-let leaving = false;
 function leave() {
   leaving = true;
   document.documentElement.classList.add('is-leaving');

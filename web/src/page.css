@@ -8,10 +8,11 @@
 .logo__rib { fill: var(--bg); }
 
 /* the bulb: one WebGL layer fixed behind the whole page; every section scrolls over it */
-.world { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.world { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .bulb { display: block; width: 100%; height: 100%; }
 main, .closing { position: relative; z-index: 1; overflow-x: clip; }
-.hero--product .hero__stage { border-radius: 0; background: none; overflow: visible; }
+/* the stage is empty (the bulb stands behind it on the fixed layer): it only takes what room the screen has left */
+.hero--product .hero__stage { border-radius: 0; background: none; overflow: visible; min-height: 0; flex: 1 1 auto; aspect-ratio: auto; }
 /* the bulb's light: a halo on its glass, its strength and place set each frame by bulb.js (--glow, --gx, --gy) */
 .world::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: min(1, var(--glow, 1));
@@ -24,7 +25,8 @@ main, .closing { position: relative; z-index: 1; overflow-x: clip; }
 /* text floats on the bulb: a dark halo keeps every line readable over its light */
 main :is(h1, h2, h3, p, li, dt, dd, th, td, summary), .closing :is(h2, p, h3, li, span) { text-shadow: 0 0 2px var(--bg), 0 0 18px var(--bg), 0 0 36px var(--bg); }
 /* dense blocks sit on dark glass: the bulb's light shows through, blurred */
-.bench .group, .term, .cmd { background: rgb(12 11 9 / .42); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+/* tables and terminal text are data: the glass is near solid, so the filament never crosses a value */
+.bench .group, .term, .cmd { background: rgb(12 11 9 / .74); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
 .bench .group { padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-lg); }
 @media (max-width: 639px) { .bench .group { padding: var(--s-4); } }
 
@@ -66,8 +68,9 @@ main :is(h1, h2, h3, p, li, dt, dd, th, td, summary), .closing :is(h2, p, h3, li
   @keyframes head-in { from { opacity: 0; transform: translateX(-40vw) skewX(-20deg); } }
 }
 
-/* the burst: a run past the footer to scroll through, and the light that fills the screen as the bulb breaks */
-.burst-run { height: 110svh; }
+/* the burst: the light that fills the screen as the bulb breaks */
+/* the footer's foot runs on past its links for 110svh: scrolling through that run bursts the bulb */
+.closing { padding-bottom: calc(110svh + 48px); }
 .flash {
   position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: var(--flash, 0);
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 45%), #fffbe8, #ffe27a 22%, #ffc915 48%, #ff6a1a 100%);
