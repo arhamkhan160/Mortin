@@ -1,0 +1,156 @@
+/* Page CSS: only what sits inside a visual (the bulb, the app window, the ledger, the terminal) and the
+   kit lacks. Tokens come from the kit (system.css) and the :root block in index.html. */
+:root { --burn: #ff6a1a; --burn-ink: #b8400a; --accent-bar: #0c0b09; --void: var(--burn-ink); }
+
+/* the logo: the client's bolt in its yellow, ribs cut out in the ground's colour */
+.nav__logo { gap: 10px; }
+.logo { width: auto; height: 30px; fill: var(--p-accent); flex: none; }
+.logo__rib { fill: var(--bg); }
+
+/* hero: the bulb stands on the page's own ground across the wrap, nothing over it */
+.hero--product .hero__stage { border-radius: 0; background: none; overflow: visible; }
+.hero--product .hero__stage > .bulb-frame { inset: 0; }
+.bulb-frame { position: absolute; inset: 0; padding: 0; border: 0; background: none; }
+.bulb { position: relative; display: block; width: 100%; height: 100%; }
+.bulb-frame .loop-pause { right: 0; bottom: 0; }
+/* the bulb's light: a glow behind the canvas, its strength set each frame by bulb.js (--glow, 0 to 1) */
+[data-scene]::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: var(--glow, 1);
+  background: radial-gradient(closest-side at 50% 42%, rgb(255 201 21 / .22), rgb(255 106 26 / .08) 55%, transparent 100%);
+}
+/* the still picture when WebGL is missing or its shader is refused */
+[data-scene] { background: url("/bulb-still.svg") center / contain no-repeat; }
+[data-scene].is-still canvas { visibility: hidden; }
+
+/* session: the app frame (sections-library.md, app-frame) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+.ui-term__log.is-stale .ui-term__tick { stroke: var(--burn); }
+.ui-term__log.is-stale .ui-term__t { color: var(--burn); }
+
+/* how it works: the steps on the left, the bulb held in view on the right while they pass */
+.how__steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; gap: 0; }
+.how__steps li { min-height: 50svh; padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+.how__steps h3 { margin-bottom: var(--s-3); }
+.how__steps h3, .cases h3, .faq__item h3 { font-size: var(--t-card); line-height: 1.3; }
+.how__steps p { max-width: 44ch; }
+.how__steps code { font-family: var(--font-mono); font-size: .92em; color: var(--ink); }
+.how__stage { position: relative; }
+.how__pin { position: sticky; top: calc(var(--nav-h, 72px) + 24px); height: min(72svh, 620px); }
+.how__state {
+  position: absolute; left: 0; bottom: 0; font: 500 16px/1 var(--font-mono);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.how__state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 12px var(--p-accent); }
+.how__state[data-state="flicker"]::before { background: var(--burn); box-shadow: 0 0 12px var(--burn); }
+.how__state[data-state="dead"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.how__pin .loop-pause { right: 0; bottom: -6px; }
+@media (max-width: 1023px) {
+  .how__stage { order: -1; }
+  .how__pin { position: sticky; top: var(--nav-h, 64px); height: 38svh; z-index: 1; background: var(--bg); }
+  .how__steps li { min-height: 0; }
+}
+
+/* benchmark: the ledger and the case grid, on the cream band */
+.bench .muted { color: var(--muted); }
+.ledger { width: 100%; margin-top: var(--s-6); border-collapse: collapse; }
+.ledger th { text-align: left; font-weight: 500; color: var(--muted); padding: 0 16px 12px 0; border-bottom: 1px solid var(--ink); }
+.ledger td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ledger td:first-child { width: 26%; font-weight: 500; }
+.ledger tr.is-us td:first-child span { display: inline-flex; align-items: center; gap: 8px; }
+.ledger tr.is-us td:first-child span::before { content: ""; width: 10px; height: 22px; background: var(--p-accent); clip-path: polygon(70% 0, 0 58%, 45% 58%, 30% 100%, 100% 38%, 55% 38%); }
+.meter { display: grid; grid-template-columns: minmax(0, 1fr) 7.5em; align-items: center; gap: 14px; }
+.meter i { display: block; height: 10px; background: var(--line); border-radius: 2px; position: relative; overflow: hidden; }
+.meter i::after { content: ""; position: absolute; inset: 0; background: var(--c, var(--ink)); transform-origin: left; transform: scaleX(var(--v)); }
+.ledger tr.is-us .meter i::after { background: var(--c); box-shadow: inset 0 0 0 1px var(--ink); }
+.ledger tr.is-us td:nth-child(3) .meter i::after { background: var(--p-accent); }
+.meter b { font: 500 16px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.meter b small { display: block; font-size: 16px; font-weight: 400; color: var(--muted); }
+.cases { min-width: 0; }
+.cases h3 { margin-bottom: var(--s-3); }
+.cases__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); }
+.cases__key .mk:not(:first-child) { margin-left: 12px; }
+.cases__scroll { margin-top: var(--s-4); overflow-x: auto; }
+.cases table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 16px; }
+.cases th { font-weight: 500; line-height: 1.2; color: var(--muted); padding: 0 6px 10px; text-align: center; vertical-align: bottom; border-bottom: 1px solid var(--ink); }
+.cases th:first-child, .cases td:first-child { text-align: left; padding-left: 0; }
+.cases td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.cases td:first-child { white-space: nowrap; }
+.cases td:first-child span { font-family: var(--font-mono); margin-right: 12px; color: var(--muted); }
+.cases .is-us { background: color-mix(in oklab, var(--p-accent) 22%, transparent); }
+.mk { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; }
+.mk--ok { background: var(--ink); }
+.mk--bad { background: var(--burn-ink); }
+.mk--none { border: 1.5px solid var(--muted); }
+
+/* install: the command, the hosts, the terminal */
+.install__copy > * + * { margin-top: var(--s-5); }
+.cmd { display: flex; align-items: center; gap: 8px; max-width: 520px; padding: 6px 6px 6px 18px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+.cmd code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: nowrap; font: 500 16px/1.4 var(--font-mono); }
+.cmd code::before { content: "$ "; color: var(--muted); }
+.cmd .btn { flex: none; }
+.copied { min-height: 1.5em; margin-top: var(--s-2) !important; }
+.hosts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.hosts li { display: flex; align-items: center; gap: 14px; min-height: 72px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.term { align-self: start; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.term__tabs { display: flex; border-bottom: 1px solid var(--line); }
+.term__tabs button { min-height: 48px; padding: 0 18px; border: 0; background: none; color: var(--muted); font: 500 16px/1 var(--font-text); cursor: pointer; border-bottom: 2px solid transparent; }
+.term__tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--p-accent); }
+.term__body { margin: 0; padding: 20px 22px 24px; font: 400 16px/1.7 var(--font-mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.term__body .c { color: var(--muted); }
+.term__body .a { color: var(--p-accent); }
+
+/* questions */
+.faq__head > * + * { margin-top: var(--s-4); }
+.faq__item { padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+.faq__item:first-child { padding-top: 0; }
+.faq__item h3 { margin-bottom: var(--s-2); }
+.faq__item p { color: var(--muted); max-width: 56ch; }
+
+/* install: the terminal runs to the section's foot */
+@media (min-width: 640px) and (max-width: 1023px) { .how__steps li { min-height: 34svh; } }
+@media (max-width: 1279px) { .cases td { padding-block: 2px; } .ledger td { padding-block: 8px; } }
+@media (max-width: 639px) {
+  .ledger th { padding-right: 8px; }
+  .ledger td { padding: 10px 8px 10px 0; }
+  .ledger td:first-child { width: 40%; }
+  .meter { grid-template-columns: minmax(0, 1fr); }
+  .meter i { display: none; }
+  .meter b { text-align: left; }
+  .cases td:first-child { white-space: normal; }
+  .cases td:first-child { font-size: 0; }
+  .cases td:first-child span { font-size: 16px; margin: 0; }
+  .cases table { min-width: 0; table-layout: fixed; }
+  .cases th:first-child, .cases td:first-child { width: 52px; }
+  .cases thead th:not(:first-child) { writing-mode: vertical-rl; transform: none; height: 132px; text-align: left; vertical-align: bottom; padding: 0 0 8px; }
+  .cmd { flex-wrap: wrap; padding: 12px; }
+  .cmd .btn { width: 100%; }
+}
+
+/* the setup guide */
+.doc__body > h2 { margin-top: var(--s-8); font-size: var(--t-h3); }
+.doc__body > * + * { margin-top: var(--s-4); }
+.doc__body code { font-family: var(--font-mono); font-size: .94em; }
+.opts { display: grid; gap: 0; margin: var(--s-5) 0 0; }
+.opts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--s-4); padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+.opts dd { margin: 0; }
+.doc__side { position: sticky; top: calc(var(--nav-h, 72px) + 24px); align-self: start; }
+.doc__card h2 { font-size: var(--t-h3); margin-bottom: var(--s-5); }
+@media (max-width: 639px) { .opts > div { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } }

@@ -36,7 +36,7 @@ function ledger(body) {
   body.innerHTML = ARMS.map((a, i) => `<tr${a.us ? ' class="is-us"' : ''}>
     <td><span>${a.name}</span></td>
     <td data-label="False memories served">${meter(a.false, 20, pct(a.false), a.falseNote, a.false ? 'var(--void)' : 'var(--ink)', i * 90)}</td>
-    <td data-label="True memories still served">${meter(a.recall, 100, pct(a.recall), '', a.us ? 'var(--tape)' : 'var(--ink)', i * 90 + 60)}</td>
+    <td data-label="True memories still served">${meter(a.recall, 100, pct(a.recall), '', a.us ? 'var(--accent-bar)' : 'var(--ink)', i * 90 + 60)}</td>
   </tr>`).join('');
 }
 
@@ -44,7 +44,7 @@ function cases(box) {
   const word = { o: 'no false memory', x: 'served a false memory', '-': 'served nothing' };
   const cls = { o: 'ok', x: 'bad', '-': 'none' };
   box.innerHTML = `<table>
-    <caption class="sr">Result per code change and tool</caption>
+    <caption class="sr-only">Result per code change and tool</caption>
     <thead><tr><th scope="col">Code change</th>${ARMS.map(a => `<th scope="col"${a.us ? ' class="is-us"' : ''}>${a.short || a.name}</th>`).join('')}</tr></thead>
     <tbody>${CASES.map(([id, label, row]) => `<tr><td><span>${id}</span>${label}</td>${[...row].map((c, i) =>
       `<td${ARMS[i].us ? ' class="is-us"' : ''}><span class="mk mk--${cls[c]}" role="img" aria-label="${ARMS[i].name}: ${word[c]}"></span></td>`).join('')}</tr>`).join('')}</tbody>
@@ -55,8 +55,4 @@ export function renderBenchmark(root) {
   const body = root.querySelector('[data-ledger]');
   ledger(body);
   cases(root.querySelector('.cases__scroll'));
-  const table = body.closest('table');
-  new IntersectionObserver((entries, io) => entries.forEach(e => {
-    if (e.isIntersecting) { table.classList.add('is-in'); io.disconnect(); }
-  }), { threshold: 0.35 }).observe(table);
 }

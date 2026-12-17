@@ -1,144 +1,248 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-buttons="arrow" data-motion>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mortin: memory for coding agents, sealed to the code</title>
-  <meta name="description" content="Mortin keeps what your coding agent learns between sessions, ties each memory to the lines it describes, and holds it back when that code changes. 0 of 300 false memories served in a 15-case benchmark.">
-  <meta name="theme-color" content="#0b0d10">
-  <meta property="og:title" content="Mortin: memory for coding agents, sealed to the code">
-  <meta property="og:description" content="Every memory is checked against the code before your agent sees it.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/src/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mortin: memory for AI coding agents, checked against your code</title>
+<meta name="description" content="Mortin keeps what your coding agent learns about a repository and holds back any memory whose code has changed. 0 of 300 false memories served in a 15-case benchmark.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mortin: memory for AI coding agents">
+<meta property="og:description" content="Every memory is checked against the code before your agent reads it.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0c0b09">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/icons/icon.css">
+<link rel="stylesheet" href="/kit/ui/base.css">
+<link rel="stylesheet" href="/kit/ui/window/fragment.css">
+<link rel="stylesheet" href="/kit/ui/terminal-run/fragment.css">
+<style>
+:root {
+  --p-bg: #0c0b09; --p-surface: #17150f; --p-ink: #f3efe6; --p-muted: #a39d90;
+  --p-accent: #ffc915; --p-accent-ink: #0c0b09; --p-action: #ffc915; --p-action-ink: #0c0b09;
+  --p-inv-bg: #f3efe6; --p-inv-surface: #e0dcd4; --p-inv-ink: #0c0b09; --p-inv-muted: #585652;
+  --p-inv-accent: #0c0b09; --p-inv-accent-ink: #f3efe6; --p-inv-action: #0c0b09; --p-inv-action-ink: #f3efe6;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.042em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="/src/page.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/kit/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/kit/moments/moments.js">
+<link rel="modulepreload" href="/kit/moments/lib.js">
+<link rel="modulepreload" href="/kit/moments/iris-opens/moment.js">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <canvas id="scene" aria-hidden="true"></canvas>
+<!-- type: software
+     deal: hero product (the Mortin bulb, live 3D, on the stage), nav nav-centre, close close-type, footer footer-dark,
+           rhythm dark-band (the benchmark on the inverse ground), buttons arrow, mark: the client's bolt logo
+     palette: the client's own (logo yellow on black, burning orange as the bulb's light), start.mjs brand; type schibsted
+     moments: iris-opens on #benchmark
+     scene: the bulb in the hero and in #how (sticky inside its own two-screen section) -->
 
-  <header class="bar">
-    <div class="wrap bar__row">
-      <a class="mark" href="./" aria-label="Mortin home"><svg viewBox="0 0 100 220" aria-hidden="true"><path d="M82 0 14 118h36l-10 32h16l30-78H54zM34 150h28v34H34zM42 184h12l-5 36z"/><path class="rib" d="M38 158h20v3H38zm0 8h20v3H38zm0 8h20v3H38z"/></svg>Mortin</a>
-      <nav aria-label="Main">
-        <a href="#custody">How it works</a>
-        <a href="#benchmark">Benchmark</a>
-        <a href="install.html">Docs</a>
-      </nav>
-      <a class="btn btn--sm" href="#install">Install</a>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 100 220" aria-hidden="true"><path d="M82 0 14 118h36l-10 32h16l30-78H54zM34 150h28v34H34zM42 184h12l-5 36z"/><path class="logo__rib" d="M38 158h20v3H38zm0 8h20v3H38zm0 8h20v3H38z"/></svg>Mortin</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#session">Session</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">Checks</a></div>
+      <div class="nav__item"><a class="nav__link" href="#benchmark">Benchmark</a></div>
+      <div class="nav__item"><a class="nav__link" href="install.html">Setup guide</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#install">Get Mortin</a>
     </div>
-  </header>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <main id="main" tabindex="-1">
-    <section class="hero" data-t="0">
-      <div class="wrap hero__grid">
-        <div class="hero__text">
-          <h1 data-enter>Memory for coding agents, sealed to the code.</h1>
-          <p class="lede" data-enter style="--i:1">Mortin keeps what your agent learns, ties each memory to the lines it describes, and withholds it when they change.</p>
-          <div class="cmd" data-enter style="--i:2">
-            <code id="cmd-hero">npx mortin setup</code>
-            <button class="btn" type="button" data-copy="#cmd-hero">Copy command</button>
-          </div>
-          <p class="copied" aria-live="polite" data-copied></p>
-          <p class="hero__fact" data-enter style="--i:3"><strong>0 of 300</strong> false memories served in a 15-case benchmark against five other memory tools. <a href="#benchmark">Read the case file</a></p>
+<main id="top">
+  <section class="hero hero--product" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div class="hero__head">
+        <div>
+          <h1 id="hero-h">Memory for AI coding agents</h1>
+          <p class="hero__lead">Mortin keeps what your agent learns about your repository and checks every memory against the code before it reaches the prompt. In our benchmark it served 0 of 300 false memories.</p>
+        </div>
+        <div class="btn-row"><a class="btn btn--primary" href="#install">Get Mortin<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#benchmark">See the benchmark</a></div>
+      </div>
+      <div class="hero__stage">
+        <div class="frame bulb-frame" data-product="" data-scene role="img" aria-label="A glass light bulb whose filament is the Mortin lightning bolt, glowing yellow">
+          <canvas class="bulb" data-bulb="hero"></canvas>
+          <button class="loop-pause" type="button" data-bulb-pause="hero" aria-pressed="false" aria-label="Pause the bulb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg></button>
         </div>
       </div>
-    </section>
+    </div></div>
+  </section>
 
-    <section id="custody" class="custody" aria-labelledby="custody-h">
-      <div class="wrap">
-        <h2 id="custody-h" class="custody__h">Every memory keeps a chain of custody.</h2>
+  <section class="section" id="session" style="--h: 1" aria-labelledby="session-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="session-h">What your agent reads before every prompt</h2>
+        <p class="span-6 start-7 muted">Mortin picks the memories that touch your task, checks each against the file on disk and in git, and hands over only those that still hold. <a class="link" href="#how">See how a check works</a></p>
       </div>
-      <ol class="custody__log wrap">
-        <li class="entry" id="step-1" data-t="1">
-          <div class="entry__row">
-            <p class="entry__when"><time>14:02</time><span class="stamp">Recorded</span></p>
-            <div class="entry__body">
-              <h3>The agent reads the code and draws a conclusion.</h3>
-              <p>Your agent opens <code>src/orders.ts</code> and works out that the refund window is 30 days. Mortin files that as a memory and seals it to line 4.</p>
-              <p class="entry__sig">Signed <span>claude</span></p>
+      <div class="ui app fill" role="img" aria-label="An app window: the memories of one repository with their status, beside a terminal where the agent receives four checked memories and one is withheld" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Checking" data-done="Served">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-brand" aria-hidden="true" fill="currentColor" viewBox="0 0 100 220"><path d="M82 0 14 118h36l-10 32h16l30-78H54zM34 150h28v34H34zM42 184h12l-5 36z"/></svg>my-app <i>/</i> <b>Memories</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Verified<em>41</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Assumed<em>6</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>Stale<em>2</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 8h10"/></svg>Dead ends<em>3</em></span>
+                <span class="ui-win__label">Files</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>orders</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>auth</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Agent</span><span>Memory</span><span>Status</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CL</span><span class="ui-win__who">claude</span><span class="ui-win__sub">Refund window is 14 days · orders.ts:6</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">CX</span><span class="ui-win__who">codex</span><span class="ui-win__sub">Sessions expire after 12 hours · session.ts:18</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">9m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">GM</span><span class="ui-win__who">gemini</span><span class="ui-win__sub">Migrations run in one transaction · migrate.ts:41</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">14m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">CP</span><span class="ui-win__who">copilot</span><span class="ui-win__sub">Every route needs a signed token · routes.ts:7</span><span class="ui-win__st is-you" data-st>Withheld</span><span class="ui-win__age">20m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CL</span><span class="ui-win__who">claude</span><span class="ui-win__sub">Prices are stored in cents · price.ts:22</span><span class="ui-win__st is-done" data-st>Served</span><span class="ui-win__age">26m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">CX</span><span class="ui-win__who">codex</span><span class="ui-win__sub">Mail retries three times · queue.ts:12</span><span class="ui-win__st is-done" data-st>Served</span><span class="ui-win__age">31m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">CL</span><span class="ui-win__who">claude</span><span class="ui-win__sub">Webhooks are signed with HMAC · webhooks.ts:31</span><span class="ui-win__st is-done" data-st>Served</span><span class="ui-win__age">40m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">GM</span><span class="ui-win__who">gemini</span><span class="ui-win__sub">Tax is added at checkout · tax.ts:9</span><span class="ui-win__st is-done" data-st>Served</span><span class="ui-win__age">1h</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CL</span><span class="ui-win__who">claude</span><span class="ui-win__sub">Test database resets per file · setup.ts:4</span><span class="ui-win__st is-done" data-st>Served</span><span class="ui-win__age">2h</span></li>
+                </ul>
+              </div>
             </div>
           </div>
-        </li>
-        <li class="entry" id="step-2" data-t="2">
-          <div class="entry__row">
-            <p class="entry__when"><time>14:20</time><span class="stamp">Checked</span></p>
-            <div class="entry__body">
-              <h3>Before every prompt, the seal is checked.</h3>
-              <p>Mortin compares the memory with the file on disk and in git. The seal is intact, so the memory goes into the prompt, with where it came from.</p>
-              <p class="entry__sig">Signed <span>mortin</span></p>
-            </div>
-          </div>
-        </li>
-        <li class="entry" id="step-3" data-t="3">
-          <div class="entry__row">
-            <p class="entry__when"><time>15:41</time><span class="stamp">Moved</span></p>
-            <div class="entry__body">
-              <h3>Code that only moved keeps its memory.</h3>
-              <p>Someone adds a function above it and the line becomes 6. The seal follows the code, so the memory still holds and your agent keeps it.</p>
-              <p class="entry__sig">Signed <span>mortin</span></p>
-            </div>
-          </div>
-        </li>
-        <li class="entry" id="step-4" data-t="4">
-          <div class="entry__row">
-            <p class="entry__when"><time>16:05</time><span class="stamp stamp--void">Withheld</span></p>
-            <div class="entry__body">
-              <h3>Code that changed breaks the seal.</h3>
-              <p>The 30 becomes a 14. The seal breaks, the old memory is held back, and the agent is told it is no longer valid instead of acting on it.</p>
-              <p class="entry__sig">Signed <span>mortin</span></p>
-            </div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section id="benchmark" class="paper bench" aria-labelledby="bench-h">
-      <div class="wrap">
-        <div class="bench__head">
-          <h2 id="bench-h">The case file: 15 code changes, 6 memory tools.</h2>
-          <p>We changed real code in 15 ways and asked each tool what it still believed. A false memory is one that describes code that is no longer there. Each tool saw the same commits and the same questions.</p>
         </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-term" data-ui="terminal-run">
+            <div class="ui-term__head">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-term__title">my-app</span>
+              <span class="ui-meta">claude</span>
+              <span class="ui-spacer"></span>
+              <span class="ui-chip ui-chip--plain ui-term__branch"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="3.5" r="1.5"/><circle cx="5" cy="12.5" r="1.5"/><circle cx="11" cy="5.5" r="1.5"/><path d="M5 5v6M11 7c0 2.6-6 1.8-6 4"/></svg>main</span>
+            </div>
+            <div class="ui-term__screen" data-term-screen>
+              <div class="ui-term__track" data-term-track>
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">code/</span>my-app</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>claude "fix refunds"</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>5 of 5 memories checked</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">src/orders.ts:5-6</span><span class="ui-term__n">moved</span><span class="ui-term__t">kept</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">src/auth/session.ts:18</span><span class="ui-term__n">same</span><span class="ui-term__t">kept</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">src/cart/price.ts:22</span><span class="ui-term__n">same</span><span class="ui-term__t">kept</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">src/db/migrate.ts:41</span><span class="ui-term__n">same</span><span class="ui-term__t">kept</span></div>
+                <div class="ui-term__ln ui-term__log is-stale" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span class="ui-term__path">api/routes.ts:7</span><span class="ui-term__n">changed</span><span class="ui-term__t">held</span></div>
+                <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Served</span><span class="ui-term__val">4 memories</span><span class="ui-term__dim">(203 tokens)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Withheld</span><span class="ui-term__val">1 stale</span><span class="ui-term__dim">(verify first)</span></div>
+                <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Memory ready</b><span class="ui-term__dim">in 99 ms</span></div>
+                <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/<span class="ui-term__up">code/</span>my-app</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <table class="ledger">
-          <caption class="sr">False memories served and true memories kept, per tool</caption>
-          <thead>
-            <tr><th scope="col">Tool</th><th scope="col">False memories served</th><th scope="col">True memories still served</th></tr>
-          </thead>
-          <tbody data-ledger></tbody>
-        </table>
+  <section class="section how" id="how" style="--h: 2; --hm: 1" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="grid how__grid">
+        <div class="span-5 how__text">
+          <h2 id="how-h">Every memory is checked before your agent sees it</h2>
+          <ol class="how__steps">
+            <li data-state="lit">
+              <h3>A memory saved with its lines</h3>
+              <p>Your agent reads <code>src/orders.ts</code> and works out that refunds close after 30 days. Mortin keeps that with the exact lines it came from.</p>
+            </li>
+            <li data-state="flicker">
+              <h3>A memory kept when lines move</h3>
+              <p>A function lands above it and line 4 becomes line 6. Mortin follows the lines, so the memory still holds.</p>
+            </li>
+            <li data-state="dead">
+              <h3>A memory withheld when code changes</h3>
+              <p>The 30 becomes a 14. The lines no longer match, so the memory is withheld and your agent is told to check again.</p>
+            </li>
+          </ol>
+        </div>
+        <div class="span-6 start-7 how__stage">
+          <div class="how__pin" data-scene>
+            <canvas class="bulb" data-bulb="how" role="img" aria-label="The Mortin bulb: steady while a memory holds, flickering while it is re-checked, dark once its code has changed"></canvas>
+            <p class="how__state" aria-live="polite" data-how-state data-state="lit">Verified</p>
+            <button class="loop-pause" type="button" data-bulb-pause="how" aria-pressed="false" aria-label="Pause the bulb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="cases" data-cases>
-          <h3>Case by case</h3>
-          <p class="cases__key"><span class="mk mk--ok"></span>no false memory <span class="mk mk--bad"></span>served a false memory <span class="mk mk--none"></span>served nothing</p>
+  <section class="section ground-inverse bench g2" id="benchmark" style="--hm: 1" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="bench-h">
+    <div class="wrap">
+      <div class="group">
+      <div class="section-head">
+        <h2 id="bench-h">Mortin served 0 of 300 false memories. <span class="muted">Five other memory tools faced the same 15 code changes.</span></h2>
+      </div>
+      <table class="ledger">
+        <caption class="sr-only">False memories served and true memories kept, per tool</caption>
+        <thead><tr><th scope="col">Tool</th><th scope="col">False memories served</th><th scope="col">True memories still served</th></tr></thead>
+        <tbody data-ledger></tbody>
+      </table>
+      </div>
+      <div class="group">
+              <div class="cases" data-cases>
+          <h3>Mortin's results for each code change</h3>
+          <p class="cases__key"><span class="mk mk--ok"></span>No false memory <span class="mk mk--bad"></span>Served a false memory <span class="mk mk--none"></span>Served nothing</p>
           <div class="cases__scroll"></div>
         </div>
-
-        <ol class="findings" aria-label="Further findings">
-          <li><span class="findings__n">F1</span><p><strong>564 memories, 4,512 checks.</strong> On three real repositories over ten commit windows, Mortin served 0.0% stale memories. Plain notes served 5.7%.</p></li>
-          <li><span class="findings__n">F2</span><p><strong>99 ms</strong> median to check and serve memory for one agent step.</p></li>
-          <li><span class="findings__n">F3</span><p><strong>203 tokens</strong> median memory added to each prompt.</p></li>
-        </ol>
-        <p class="findings__sig">Examined by the Mortin eval harness, run 13 Dec 2026</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <div class="tape" aria-hidden="true"><span>Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · </span></div>
-
-    <section id="install" class="paper install" aria-labelledby="install-h">
-      <div class="wrap install__grid">
-        <div>
-          <h2 id="install-h">Install it in the repository you work in.</h2>
-          <p>Setup finds the agents you use, shows the files it will add as a diff, and writes them when you say yes. No account and no key. Your code stays on your machine.</p>
-          <div class="cmd cmd--paper">
+  <section class="section" id="install" style="--h: 1" aria-labelledby="install-h">
+    <div class="wrap">
+      <div class="grid install__grid">
+        <div class="span-5 install__copy">
+          <h2 id="install-h">Install Mortin in your repository</h2>
+          <p>Setup finds the agents you use, shows the files it will add, and writes them when you say yes. No account and no key.</p>
+          <div class="cmd">
             <code id="cmd-install">npx mortin setup</code>
-            <button class="btn" type="button" data-copy="#cmd-install">Copy command</button>
+            <button class="btn btn--secondary" type="button" data-copy="#cmd-install">Copy command</button>
           </div>
-          <p class="copied" aria-live="polite" data-copied></p>
-          <p class="hosts">Works with <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Gemini CLI</strong>, <strong>Copilot CLI</strong> and any MCP client. Needs Node 22.5 or newer and git. <a href="install.html">Install options</a></p>
+          <p class="copied muted" aria-live="polite" data-copied></p>
+          <ul class="hosts">
+            <li><span class="ic-tile ic-tile--40"><img class="ic ic-40 ic-land" src="/icons/claude-code.svg" alt="" width="32" height="20"></span>Claude Code</li>
+            <li><span class="ic-tile ic-tile--40"><img class="ic ic-40 ic-ink" src="/icons/openai.svg" alt="" width="32" height="32"></span>Codex</li>
+            <li><span class="ic-tile ic-tile--40"><img class="ic ic-40" src="/icons/gemini.svg" alt="" width="32" height="32"></span>Gemini CLI</li>
+            <li><span class="ic-tile ic-tile--40"><img class="ic ic-40 ic-ink" src="/icons/github-copilot.svg" alt="" width="32" height="26"></span>Copilot CLI</li>
+          </ul>
+          <p class="muted">And any MCP client. Needs Node 22.5 or newer and git. <a class="link" href="install.html">Read the setup guide</a></p>
         </div>
-
-        <div class="term">
-          <div class="term__tabs" role="tablist" aria-label="What setup does">
+        <div class="span-6 start-7 term ui ui-shell" data-tabs>
+          <div class="term__tabs" role="tablist" aria-label="What setup writes">
             <button role="tab" aria-selected="true" aria-controls="t-run" id="tab-run">Setup</button>
             <button role="tab" aria-selected="false" aria-controls="t-mcp" id="tab-mcp" tabindex="-1">MCP config</button>
             <button role="tab" aria-selected="false" aria-controls="t-tools" id="tab-tools" tabindex="-1">Agent tools</button>
@@ -152,7 +256,7 @@ Setting up Mortin for: claude, codex
 <span class="a">+++ .codex/hooks.json</span>      hooks: session start, prompt, tools
 <span class="a">+++ AGENTS.md</span>              how to read the memory block
 
-Write 5 file(s)? [Y/n] y
+Write 5 file(s)? <span>[Y</span><span>/n]</span> y
 wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
 <pre class="term__body" role="tabpanel" id="t-mcp" aria-labelledby="tab-mcp" tabindex="0" hidden><code><span class="c">// .mcp.json, written by setup</span>
 {
@@ -173,24 +277,59 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
 <span class="a">mortin_search</span>     search code and remember what matched</code></pre>
         </div>
       </div>
-    </section>
-
-    <section id="close" class="close" data-t="5" aria-labelledby="close-h">
-      <div class="wrap close__inner">
-        <h2 id="close-h">Give your agent a memory it can check.</h2>
-        <a class="btn btn--lg" href="#install">Install Mortin</a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot__row">
-      <a class="mark mark--foot" href="./" aria-label="Mortin home"><svg viewBox="0 0 100 220" aria-hidden="true"><path d="M82 0 14 118h36l-10 32h16l30-78H54zM34 150h28v34H34zM42 184h12l-5 36z"/><path class="rib" d="M38 158h20v3H38zm0 8h20v3H38zm0 8h20v3H38z"/></svg>Mortin</a>
-      <span>Product names are trademarks of their owners.</span>
-      <a href="https://github.com/arhamkhan160/Mortin">Source on GitHub</a>
     </div>
-  </footer>
+  </section>
 
-  <script type="module" src="/src/main.js"></script>
+  <section class="section" id="faq" style="--h: 1" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 faq__head">
+          <h2 id="faq-h">Questions about Mortin</h2>
+          <p class="muted">What people ask before they let an agent rely on it.</p>
+          <a class="link ic-chip" href="https://github.com/arhamkhan160/Mortin"><img class="ic ic-28" src="/icons/github.svg" alt="" width="28" height="27">Read the source on GitHub</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Where does Mortin store memory?</h3><p>In a .mortin folder inside your repository, on your machine. Nothing is sent anywhere.</p></div>
+          <div class="faq__item"><h3>Which agents work with Mortin?</h3><p>Setup wires Claude Code, Codex, Gemini CLI and Copilot CLI. Any other MCP client can use it through its config.</p></div>
+          <div class="faq__item"><h3>What does Mortin need to run?</h3><p>Node 22.5 or newer and git, in the repository you work in.</p></div>
+          <div class="faq__item"><h3>What happens to memory when code changes?</h3><p>If the lines only moved, Mortin follows them. If they changed, the memory is withheld and marked stale until your agent verifies it again.</p></div>
+          <div class="faq__item"><h3>How was the Mortin benchmark run?</h3><p>Each tool saw the same 15 code changes on 13 December 2026. On three real repositories, Mortin served no stale memory in 4,512 checks; plain notes served 5.7%.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Give your agent a memory it can check</h2>
+        <p>One command in your repository. Node 22.5 or newer and git.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#install">Get Mortin<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg class="logo" viewBox="0 0 100 220" aria-hidden="true"><path d="M82 0 14 118h36l-10 32h16l30-78H54zM34 150h28v34H34zM42 184h12l-5 36z"/><path class="logo__rib" d="M38 158h20v3H38zm0 8h20v3H38zm0 8h20v3H38z"/></svg>Mortin</a>
+          <p class="footer__lede">Checked memory for coding agents, kept in your repository.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Product</h3><ul><li><a href="#session">Session</a></li><li><a href="#how">Checks</a></li><li><a href="#benchmark">Benchmark</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Setup</h3><ul><li><a href="install.html">Setup guide</a></li><li><a href="install.html#mcp">MCP config</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Source</h3><ul><li><a href="https://github.com/arhamkhan160/Mortin">GitHub</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Mortin</span>
+        <span>Product names and logos are trademarks of their owners.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+<script type="module" src="/kit/layout/layout.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
