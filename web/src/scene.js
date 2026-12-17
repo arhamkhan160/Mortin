@@ -8,7 +8,7 @@ const TW = W, TH = 0.19, JAG = 0.035;
 const PX = 1024, PY = Math.round(PX * H / W);
 const TAPE_Y_PX = 1032, TAPE_Y = H / 2 - (TAPE_Y_PX / PY) * H;
 
-const INK = '#0b0d10', INK2 = '#4a5160', PAPER = '#f5f6f7', TAPE = '#1f4fff';
+const INK = '#0b0d10', INK2 = '#4a5160', PAPER = '#f5f6f7', TAPE = '#ffd400';
 const SANS = 'Archivo', MONO = '"Martian Mono"', STENCIL = '"Big Shoulders Stencil Display"';
 
 const MAIN = { id: 'd-0001', file: 'src/orders.ts', line: 4, agent: 'claude', sealed: '12 DEC 14:02', claim: ['Refund window', 'is 30 days.'],
@@ -70,7 +70,7 @@ function drawTag(ctx, tag, rows, scale = 1) {
   // tamper residue: only visible once the tape is pulled
   ctx.save();
   ctx.beginPath(); ctx.rect(0, TAPE_Y_PX - (TH / H) * PY / 2, PX, (TH / H) * PY); ctx.clip();
-  ctx.fillStyle = 'rgba(31,79,255,0.82)'; ctx.font = `800 64px ${STENCIL}`;
+  ctx.fillStyle = 'rgba(107,80,0,0.85)'; ctx.font = `800 64px ${STENCIL}`;
   for (let x = -40; x < PX; x += 190) ctx.fillText('VOID', x + ((x / 190) % 2 ? 0 : 20), TAPE_Y_PX + 24);
   ctx.restore();
 
@@ -86,7 +86,7 @@ function drawTag(ctx, tag, rows, scale = 1) {
     if (!time) continue;
     ctx.font = `400 28px ${MONO}`; ctx.fillStyle = INK2; ctx.fillText(time, L, y);
     ctx.fillStyle = INK; ctx.font = `600 32px ${SANS}`; ctx.fillText(what, L + 170, y);
-    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = what === 'changed' ? TAPE : INK; ctx.fillText(note, L + 430, y);
+    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = what === 'changed' ? '#6b5000' : INK; ctx.fillText(note, L + 430, y);
   }
   ctx.restore();
 }
@@ -112,7 +112,7 @@ function tapeHalf(side) {
   if (side < 0) { ctx.moveTo(0, 0); for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo((zig(v) - x0) * sx, v * c.height); } ctx.lineTo(0, c.height); }
   else { ctx.moveTo(c.width, 0); for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo((zig(v) - x0) * sx, v * c.height); } ctx.lineTo(c.width, c.height); }
   ctx.closePath(); ctx.fillStyle = TAPE; ctx.fill(); ctx.clip();
-  ctx.fillStyle = '#fff'; ctx.font = `800 84px ${STENCIL}`; ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK; ctx.font = `800 84px ${STENCIL}`; ctx.textBaseline = 'middle';
   const text = 'SEALED TO CODE · MORTIN · '; const step = ctx.measureText(text).width;
   // text starts at the tape's left end in both halves, so it runs on across the tear
   for (let x = (-TW / 2 - x0) * sx; x < c.width; x += step) ctx.fillText(text, x, 104);
@@ -169,13 +169,13 @@ export function createScene(canvas) {
   scene.background = new THREE.Color('#0b0d10');
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
 
-  scene.add(new THREE.HemisphereLight(0xeef2ff, 0x1a1d24, 2.0));
+  scene.add(new THREE.HemisphereLight(0xf6f4ee, 0x1a1d24, 2.0));
   const key = new THREE.DirectionalLight(0xffffff, 3.4);
   key.position.set(-2.4, 3.6, 4.2); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
   Object.assign(key.shadow.camera, { left: -6, right: 7, top: 3, bottom: -3, near: 1, far: 14 });
   scene.add(key);
-  const fill = new THREE.DirectionalLight(0x7d96ff, 0.5); fill.position.set(4, 1, 2); scene.add(fill);
+  const fill = new THREE.DirectionalLight(0xffe08a, 0.5); fill.position.set(4, 1, 2); scene.add(fill);
 
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.95 }));
   wall.position.z = -0.7; wall.receiveShadow = true; scene.add(wall);

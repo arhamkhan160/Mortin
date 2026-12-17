@@ -40,7 +40,7 @@ Installed per repository with `npx mortin setup`, which finds the agents in use,
 ## Brand Commitments
 
 - Name: Mortin (lowercase wordmark used so far, not binding).
-- User-pinned for the site: black and blue as the main colours, a mix of dark and bright sections, Three.js 3D with scroll-driven animation (voyc.ai cited for scroll and 3D behaviour), real images where useful, no AI-generated look.
+- User-pinned for the site: black and yellow as the main colours, a mix of dark and bright sections, Three.js 3D with scroll-driven animation (voyc.ai cited for scroll and 3D behaviour), real images where useful, no AI-generated look.
 
 ## Evidence on Hand
 
