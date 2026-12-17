@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 // The Mortin bulb: a glass bulb whose filament is the Mortin bolt, on a ribbed screw base (the plug of the logo).
-// state(): 'lit' while a memory checks out, 'flicker' while it is re-checked after the code moved, 'dead' once
-// the code changed and the memory is withheld. One renderer per canvas; it renders only while on screen.
+// glow(v) sets its brightness (the page drives it from scroll: brighter the further down you are), flicker(on)
+// adds a bad-contact flicker. One renderer per canvas; it renders only while on screen.
 
 const YELLOW = 0xffc915, ORANGE = 0xff6a1a;
 
@@ -89,9 +89,12 @@ export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
 
   const b = makeBulb(); b.g.scale.setScalar(scale); b.g.position.y = lift; scene.add(b.g);
 
-  let state = 'lit', level = 1, onAt = performance.now(), px = 0, visible = true, raf = 0;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); });
+  // glow: how bright the bulb should be (0 dark, 1 full, up to 1.4 blazing), set from scroll by the page;
+  // level eases toward it so a scroll reads as a dimmer, not a jump
+  let glow = 0.2, level = 0.2, flickering = false, px = 0, visible = true, raf = 0;
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
   io.observe(canvas);
+  const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
@@ -106,25 +109,26 @@ export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
 
   function frame(time) {
     raf = 0;
-    let target = state === 'dead' ? 0 : state === 'flicker' ? (paused ? 0.6 : flicker(time)) : 1;
-    // switch-on: a short stutter in the first 700 ms after it becomes lit
-    if (state === 'lit' && !paused && time - onAt < 700) target = flicker(time * 1.7) > 0.5 ? 1 : 0.15;
-    level += (target - level) * (state === 'flicker' ? 0.6 : 0.14);
+    const target = glow * (flickering && !paused ? flicker(time) : 1);
+    level += (target - level) * (flickering ? 0.6 : 0.12);
     const hum = paused ? 1 : 1 + Math.sin(time / 260) * 0.03;
-    b.hot.emissiveIntensity = 0.02 + level * 2.6 * hum;
+    b.hot.emissiveIntensity = 0.03 + level * 2.6 * hum;
     b.hot.color.setHex(level < 0.05 ? 0x1a1714 : 0x2a2116);
-    b.light.intensity = level * 2.6 * hum;
+    b.light.intensity = level * 2.8 * hum;
+    renderer.toneMappingExposure = 0.85 + level * 0.35;
     glowEl.style.setProperty('--glow', level.toFixed(3));
-    b.glass.material.opacity = 0.42 + level * 0.18;
+    b.glass.material.opacity = 0.4 + Math.min(level, 1.2) * 0.18;
     b.g.rotation.y = paused ? -0.35 : -0.35 + Math.sin(time / 3800) * 0.25 + px * 0.35;
     renderer.render(scene, camera);
-    if (visible && !paused) raf = requestAnimationFrame(frame);
+    // keep drawing while easing, flickering or idling; a paused bulb draws only until it settles
+    if (!paused || Math.abs(target - level) > 0.004) wake();
   }
-  raf = requestAnimationFrame(frame);
+  wake();
 
   return {
-    set(next) { if (next === state) return; if (next === 'lit') onAt = performance.now(); state = next; if (!raf) raf = requestAnimationFrame(frame); },
+    glow(v) { glow = v; wake(); },
+    flicker(on) { flickering = on; wake(); },
     pointer(x) { px = x; },
-    pause(on) { paused = on; level = state === 'dead' ? 0 : state === 'flicker' ? 0.6 : 1; if (!raf) raf = requestAnimationFrame(frame); },
+    pause(on) { paused = on; wake(); },
   };
 }

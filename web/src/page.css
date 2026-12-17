@@ -15,7 +15,7 @@
 .bulb-frame .loop-pause { right: 0; bottom: 0; }
 /* the bulb's light: a glow behind the canvas, its strength set each frame by bulb.js (--glow, 0 to 1) */
 [data-scene]::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: var(--glow, 1);
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: min(1, var(--glow, 1)); transform: scale(calc(0.7 + var(--glow, 1) * 0.4));
   background: radial-gradient(closest-side at 50% 42%, rgb(255 201 21 / .22), rgb(255 106 26 / .08) 55%, transparent 100%);
 }
 /* the still picture when WebGL is missing or its shader is refused */
@@ -54,13 +54,6 @@
 .how__steps code { font-family: var(--font-mono); font-size: .92em; color: var(--ink); }
 .how__stage { position: relative; }
 .how__pin { position: sticky; top: calc(var(--nav-h, 72px) + 24px); height: min(72svh, 620px); }
-.how__state {
-  position: absolute; left: 0; bottom: 0; font: 500 16px/1 var(--font-mono);
-  display: inline-flex; align-items: center; gap: 10px;
-}
-.how__state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 12px var(--p-accent); }
-.how__state[data-state="flicker"]::before { background: var(--burn); box-shadow: 0 0 12px var(--burn); }
-.how__state[data-state="dead"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
 .how__pin .loop-pause { right: 0; bottom: -6px; }
 @media (max-width: 1023px) {
   .how__stage { order: -1; }

@@ -10,26 +10,27 @@ function mount(sel, opts) {
   catch (err) { canvas.closest('[data-scene]')?.classList.add('is-still'); console.warn('WebGL unavailable', err); return null; }
 }
 
-// hero: the bulb switches on, then a bad contact makes it flicker for a moment every few seconds
+// the bulb glows brighter the further down the page you are: dim at the top of the hero, brighter as it
+// leaves, then past full (blazing) by the end of the checks section, where the second bulb stays in view
 const hero = mount('[data-bulb="hero"]');
+const how = mount('[data-bulb="how"]', { scale: 0.92 });
+const heroSec = document.querySelector('.hero'), howSec = document.getElementById('how');
+const clamp = v => Math.min(1, Math.max(0, v));
+function onScroll() {
+  const vh = innerHeight;
+  hero?.glow(0.3 + 0.5 * clamp(scrollY / (heroSec.offsetHeight * 0.8)));
+  const r = howSec.getBoundingClientRect();
+  how?.glow(0.8 + 0.6 * clamp((vh * 0.5 - r.top) / (r.height - vh * 0.5)));
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+
+// a bad contact: the hero bulb flickers for a moment every few seconds
 let heroTimer = 0;
-const heroLoop = () => { heroTimer = setTimeout(() => { hero?.set('flicker'); heroTimer = setTimeout(() => { hero?.set('lit'); heroLoop(); }, 900); }, 5200); };
+const heroLoop = () => { heroTimer = setTimeout(() => { hero?.flicker(true); heroTimer = setTimeout(() => { hero?.flicker(false); heroLoop(); }, 900); }, 5200); };
 if (hero && !reduce) heroLoop();
 addEventListener('pointermove', e => hero?.pointer(e.clientX / innerWidth * 2 - 1), { passive: true });
-
-// how it works: the step crossing the middle of the screen sets the bulb's state
-const how = mount('[data-bulb="how"]', { scale: 0.92 });
-const steps = [...document.querySelectorAll('.how__steps li')];
-const label = document.querySelector('[data-how-state]');
-const words = { lit: 'Verified', flicker: 'Re-checking', dead: 'Withheld' };
-const io = new IntersectionObserver(entries => entries.forEach(e => {
-  if (!e.isIntersecting) return;
-  const st = e.target.dataset.state;
-  how?.set(st);
-  label.textContent = words[st];
-  label.dataset.state = st;
-}), { rootMargin: '-45% 0px -45% 0px' });
-steps.forEach(s => io.observe(s));
 
 // the pause button on each moving bulb (WCAG 2.2.2)
 document.querySelectorAll('[data-bulb-pause]').forEach(btn => btn.addEventListener('click', () => {
@@ -39,7 +40,7 @@ document.querySelectorAll('[data-bulb-pause]').forEach(btn => btn.addEventListen
   btn.setAttribute('aria-label', on ? 'Play the bulb' : 'Pause the bulb');
   const bulb = btn.dataset.bulbPause === 'hero' ? hero : how;
   bulb?.pause(on);
-  if (bulb === hero) { clearTimeout(heroTimer); hero.set('lit'); if (!on) heroLoop(); }
+  if (bulb === hero) { clearTimeout(heroTimer); hero.flicker(false); if (!on) heroLoop(); }
 }));
 
 renderBenchmark(document.getElementById('benchmark'));
