@@ -80,7 +80,19 @@ export function mountBulb(canvas) {
   const rim = new THREE.DirectionalLight(ORANGE, 1.1); rim.position.set(4, 1, -3); scene.add(rim);
   const b = makeBulb(); scene.add(b.g);
 
-  const now = { glow: 0.25, x: 0, y: 0, s: 1, turn: 0 }, to = { ...now };
+  // the burst: the glass breaks into shards that fly out at the viewer while the filament flares (burst 0..1)
+  const N = 90, shards = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.075),
+    new THREE.MeshStandardMaterial({ color: 0xfff4e0, emissive: YELLOW, emissiveIntensity: 0.7, metalness: 0.2, roughness: 0.1, transparent: true, opacity: 0.85 }), N);
+  shards.visible = false; b.g.add(shards);
+  const prof = glassProfile(), seeds = [], dummy = new THREE.Object3D();
+  for (let i = 0; i < N; i++) {
+    const p = prof[6 + Math.floor(Math.random() * 34)], a = Math.random() * Math.PI * 2;
+    const o = new THREE.Vector3(Math.cos(a) * p.x, p.y + 0.04, Math.sin(a) * p.x);
+    const d = new THREE.Vector3(o.x, o.y - 0.6, o.z).normalize().add(new THREE.Vector3(0, 0.3, 1.1)).normalize();
+    seeds.push({ o, d, v: 1 + Math.random() * 3.5, axis: new THREE.Vector3().randomDirection(), r: 4 + Math.random() * 12, k: 0.5 + Math.random() });
+  }
+
+  const now = { glow: 0.25, x: 0, y: 0, s: 1, turn: 0, burst: 0 }, to = { ...now };
   let halfW = 1, halfH = 1, raf = 0, last = 0;
   const v = new THREE.Vector3();
 
@@ -102,7 +114,19 @@ export function mountBulb(canvas) {
     const k = 1 - Math.exp(-dt * 6);
     let moving = false;
     for (const n in to) { now[n] += (to[n] - now[n]) * k; if (Math.abs(to[n] - now[n]) > 0.001) moving = true; }
-    const { glow } = now;
+    const { burst } = now;
+    // a flare as it breaks, then the filament burns out
+    const glow = now.glow * (1 + 5 * Math.sin(Math.min(1, burst * 2) * Math.PI)) * (burst > 0.6 ? 1 - (burst - 0.6) / 0.4 : 1);
+    b.glass.visible = burst < 0.02; shards.visible = burst >= 0.02;
+    if (shards.visible) {
+      seeds.forEach((sd, i) => {
+        dummy.position.copy(sd.o).addScaledVector(sd.d, burst * sd.v);
+        dummy.quaternion.setFromAxisAngle(sd.axis, burst * sd.r);
+        dummy.scale.setScalar(sd.k * (1 - burst * 0.4));
+        dummy.updateMatrix(); shards.setMatrixAt(i, dummy.matrix);
+      });
+      shards.instanceMatrix.needsUpdate = true;
+    }
     b.hot.emissiveIntensity = 0.03 + glow * 2.6;
     b.hot.color.setHex(glow < 0.05 ? 0x1a1714 : 0x2a2116);
     b.light.intensity = glow * 2.8;

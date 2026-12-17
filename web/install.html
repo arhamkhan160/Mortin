@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Set up Mortin: options for every coding agent</title>
+<title>Download Mortin: install it yourself or let your agent do it</title>
 <meta name="description" content="Set up Mortin in your repository with npx mortin setup. Options for one agent, global install, manual MCP config and checking the install.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Set up Mortin">
@@ -42,6 +42,7 @@
 }
 </style>
 <link rel="stylesheet" href="/src/page.css">
+<script>if(sessionStorage.getItem("mortin-burst")){sessionStorage.removeItem("mortin-burst");document.documentElement.classList.add("arrived")}</script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="/kit/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -57,11 +58,11 @@
       <div class="nav__item"><a class="nav__link" href="./#session">Session</a></div>
       <div class="nav__item"><a class="nav__link" href="./#how">Checks</a></div>
       <div class="nav__item"><a class="nav__link" href="./#benchmark">Benchmark</a></div>
-      <div class="nav__item"><a class="nav__link" href="install.html" aria-current="page">Setup guide</a></div>
+      <div class="nav__item"><a class="nav__link" href="install.html" aria-current="page">Download</a></div>
       <div class="nav__item"><a class="nav__link" href="./#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="#run">Get Mortin</a>
+      <a class="btn btn--primary" href="#prompt">Get Mortin</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -69,15 +70,31 @@
   </div>
 </header>
 
+<div class="flash" aria-hidden="true"></div>
+
 <main id="main">
   <section class="section doc" style="--h: 2" aria-labelledby="doc-h">
     <div class="wrap">
       <div class="grid">
         <div class="span-7 doc__body">
-          <h1 id="doc-h">Set up Mortin in your repository</h1>
+          <h1 id="doc-h">Download Mortin</h1>
           <p class="t-lead">Mortin runs next to your agent, on your machine. It needs Node 22.5 or newer and git. There is no account and no key, and your code never leaves your computer.</p>
 
-          <h2 id="run">Run setup</h2>
+          <h2 id="prompt">Let your agent install Mortin</h2>
+          <p>Open Claude Code, Codex, Gemini CLI or Copilot CLI in your repository and paste this prompt. Your agent installs Mortin, checks the install and starts using its memory.</p>
+          <div class="term prompt" data-copy-scope>
+<pre class="term__body" tabindex="0"><code id="ai-prompt">Install Mortin in this repository and start using it.
+
+1. Check that Node 22.5 or newer and git are installed (node --version, git --version). If either is missing, stop and tell me.
+2. From the repository root, run: npx mortin setup --yes
+3. Run: npx mortin doctor, and fix anything it reports.
+4. Tell me to start a new session so the Mortin tools load.
+
+From then on: before you work on a task, call mortin_recall for what is already known about the code you will touch. Save what you work out with mortin_remember. When a fix fails, record it with mortin_dead_end. If a memory comes back stale, check it with mortin_verify before you rely on it.</code></pre>
+            <div class="prompt__bar"><button class="btn btn--primary" type="button" data-copy="#ai-prompt">Copy prompt</button><p class="copied muted" aria-live="polite" data-copied></p></div>
+          </div>
+
+          <h2 id="run">Or run setup yourself</h2>
           <p>From the root of the repository, run <code>npx mortin setup</code>. It finds the agents you use, prints every file it will add or change as a diff, and writes them only when you answer yes. Start a new agent session afterwards so the agent loads Mortin.</p>
 
           <h2 id="options">Setup options</h2>
@@ -102,7 +119,7 @@
           <p>Memory lives in a <code>.mortin</code> folder in your repository, on your machine. Nothing is sent anywhere.</p>
         </div>
         <aside class="span-4 start-9 doc__side" aria-labelledby="side-h">
-          <div class="doc__card">
+          <div class="doc__card" data-copy-scope>
             <h2 id="side-h">The setup command</h2>
             <div class="cmd">
               <code id="cmd">npx mortin setup</code>
@@ -116,7 +133,7 @@
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--dark" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">

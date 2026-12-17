@@ -62,7 +62,7 @@
       <div class="nav__item"><a class="nav__link" href="#session">Session</a></div>
       <div class="nav__item"><a class="nav__link" href="#how">Checks</a></div>
       <div class="nav__item"><a class="nav__link" href="#benchmark">Benchmark</a></div>
-      <div class="nav__item"><a class="nav__link" href="install.html">Setup guide</a></div>
+      <div class="nav__item"><a class="nav__link" href="install.html">Download</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
@@ -75,6 +75,7 @@
 </header>
 
 <div class="world" data-scene aria-hidden="true"><canvas class="bulb"></canvas></div>
+<div class="flash" aria-hidden="true"></div>
 
 <main id="top">
   <section class="hero hero--product" data-enter aria-labelledby="hero-h">
@@ -304,7 +305,7 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
           <p class="footer__lede">Checked memory for coding agents, kept in your repository.</p>
         </div>
         <div class="span-2 start-7 footer__col"><h3>Product</h3><ul><li><a href="#session">Session</a></li><li><a href="#how">Checks</a></li><li><a href="#benchmark">Benchmark</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Setup</h3><ul><li><a href="install.html">Setup guide</a></li><li><a href="install.html#mcp">MCP config</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Setup</h3><ul><li><a href="install.html">Download</a></li><li><a href="install.html#mcp">MCP config</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Source</h3><ul><li><a href="https://github.com/arhamkhan160/Mortin">GitHub</a></li><li><a href="#faq">Questions</a></li></ul></div>
       </div>
       <div class="footer__legal">
@@ -314,6 +315,8 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
     </div>
   </div>
 </footer>
+<!-- scrolling through this run past the footer bursts the bulb and opens the download page -->
+<div class="burst-run" aria-hidden="true"></div>
 
 <script type="module" src="/kit/system.js"></script>
 <script type="module" src="/kit/motion/motion.js"></script>

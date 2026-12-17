@@ -23,10 +23,10 @@ const spots = {
 };
 const scenes = [document.querySelector('.hero'), ...document.querySelectorAll('main > section:not(.hero)'), document.getElementById('contact')];
 const ids = ['top', ...scenes.slice(1).map(el => el.id)];
+const run = document.querySelector('.burst-run');
 const ease = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => a + (b - a) * t;
 function place() {
-  if (!bulb) return;
   const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
   // the section the screen is in, and how far the next one has come up
   let i = 0;
@@ -34,16 +34,37 @@ function place() {
   const next = scenes[i + 1], t = next ? ease(Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / innerHeight))) : 0;
   const a = spots[ids[i]], b = next ? spots[ids[i + 1]] : a;
   const narrow = innerWidth < 768;
+  // between two sections the bulb lunges at the viewer and whips round, then settles in its new place
+  const lunge = Math.sin(Math.PI * t);
+  // the run past the footer: scrolling through it bursts the bulb
+  const r = run.getBoundingClientRect(), burst = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height));
   const at = {
     glow: 0.25 + 1.25 * p,
-    x: mix(a.x, b.x, t) * (narrow ? 0.15 : 1), y: mix(a.y, b.y, t) + (narrow ? 0.12 : 0),
-    s: mix(a.s, b.s, t) * (narrow ? 0.9 : 1),
-    turn: reduce ? 0 : p * Math.PI * 2,
+    x: mix(a.x, b.x, t) * (narrow ? 0.15 : 1), y: mix(a.y, b.y, t) + (narrow ? 0.12 : 0) - lunge * 0.15,
+    s: mix(a.s, b.s, t) * (narrow ? 0.9 : 1) * (1 + lunge * 0.9) * (1 + burst * 0.6),
+    turn: reduce ? 0 : p * Math.PI * 2 + lunge * 1.4,
+    burst,
   };
+  document.documentElement.style.setProperty('--flash', Math.max(0, (burst - 0.35) / 0.65) ** 2);
+  if (burst > 0.985 && !leaving) leave();
   // reduced motion: the bulb still brightens with scroll but stays where it is
-  if (reduce) { at.x = narrow ? 0 : 0.5; at.y = 0; at.s = 1.1; }
-  bulb.set(at);
+  if (reduce) { at.s = 1.1 * (1 + burst * 0.6); at.x = narrow ? 0 : 0.5; at.y = 0; at.s = 1.1; }
+  bulb?.set(at);
 }
+// at the burst's end the light fills the screen and the download page opens out of it
+let leaving = false;
+function leave() {
+  leaving = true;
+  document.documentElement.classList.add('is-leaving');
+  sessionStorage.setItem('mortin-burst', '1');
+  setTimeout(() => { location.href = 'install.html'; }, reduce ? 200 : 650);
+}
+// back from the download page: whole bulb, back at the footer
+addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  leaving = false; document.documentElement.classList.remove('is-leaving');
+  scrollTo(0, document.getElementById('contact').offsetTop);
+});
 addEventListener('scroll', place, { passive: true });
 addEventListener('resize', place);
 place();

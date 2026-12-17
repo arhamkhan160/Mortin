@@ -45,18 +45,46 @@ main :is(h1, h2, h3, p, li, dt, dd, th, td, summary), .closing :is(h2, p, h3, li
   }
 }
 @keyframes scene-in {
-  from { opacity: 0; transform: perspective(1400px) translateY(22vh) rotateX(24deg) scale(.86); clip-path: inset(8% 10% 30% 10% round 48px); filter: blur(14px); }
-  60% { opacity: 1; filter: blur(0); }
-  to { opacity: 1; transform: none; clip-path: inset(-20% -10% -20% -10% round 0); filter: none; }
+  from { opacity: 0; transform: perspective(1200px) translate3d(0, 38vh, -700px) rotateX(58deg) rotateZ(-7deg) scale(.72); clip-path: circle(6% at 50% 100%); filter: blur(22px) brightness(3); }
+  55% { opacity: 1; filter: blur(0) brightness(1.4); }
+  to { opacity: 1; transform: none; clip-path: circle(150% at 50% 50%); filter: none; }
 }
 @keyframes scene-out {
-  to { opacity: 0; transform: perspective(1400px) translateY(-14vh) rotateX(-14deg) scale(.92); filter: blur(12px); }
+  to { opacity: 0; transform: perspective(1200px) translate3d(0, -30vh, -900px) rotateX(-42deg) rotateZ(5deg) scale(.6); filter: blur(18px) brightness(.25); }
 }
-/* phones: the same moves, without the blur (costly on a phone's GPU) */
+/* each heading whips in on its own, a beat behind its section */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section:not(.hero) h2 { animation: head-in both cubic-bezier(0.23, 1, 0.32, 1); animation-timeline: --scene; animation-range: entry 20% entry 100%; }
+  }
+}
+@keyframes head-in { from { opacity: 0; transform: translateX(-24vw) skewX(-28deg); letter-spacing: .3em; } }
+/* phones: the same moves, smaller, without blur (costly on a phone's GPU) */
 @media (max-width: 639px) {
-  @keyframes scene-in { from { opacity: 0; transform: perspective(900px) translateY(16vh) rotateX(20deg) scale(.9); clip-path: inset(6% 4% 30% 4% round 32px); } to { opacity: 1; transform: none; clip-path: inset(-20% -10% -20% -10% round 0); } }
-  @keyframes scene-out { to { opacity: 0; transform: perspective(900px) translateY(-10vh) rotateX(-12deg) scale(.94); } }
+  @keyframes scene-in { from { opacity: 0; transform: perspective(900px) translate3d(0, 24vh, -400px) rotateX(48deg) rotateZ(-5deg) scale(.8); clip-path: circle(8% at 50% 100%); } to { opacity: 1; transform: none; clip-path: circle(150% at 50% 50%); } }
+  @keyframes scene-out { to { opacity: 0; transform: perspective(900px) translate3d(0, -18vh, -500px) rotateX(-34deg) rotateZ(4deg) scale(.7); } }
+  @keyframes head-in { from { opacity: 0; transform: translateX(-40vw) skewX(-20deg); } }
 }
+
+/* the burst: a run past the footer to scroll through, and the light that fills the screen as the bulb breaks */
+.burst-run { height: 110svh; }
+.flash {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: var(--flash, 0);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 45%), #fffbe8, #ffe27a 22%, #ffc915 48%, #ff6a1a 100%);
+}
+.is-leaving .flash { opacity: 1; transition: opacity .25s cubic-bezier(0.23, 1, 0.32, 1); }
+/* the download page opens out of that light */
+.arrived .flash { animation: flash-out 1.1s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.arrived main .wrap { animation: land 1.1s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes flash-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes land { from { opacity: 0; transform: scale(1.12); filter: blur(12px); } }
+@media (prefers-reduced-motion: reduce) { .arrived main .wrap { animation-name: none; } }
+
+/* the agent prompt on the download page */
+.prompt { margin-top: var(--s-5); }
+.prompt .term__body { max-height: none; }
+.prompt__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); padding: 0 22px 22px; }
+.prompt__bar .copied { margin: 0 !important; }
 
 /* session: the app frame (sections-library.md, app-frame) */
 .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
