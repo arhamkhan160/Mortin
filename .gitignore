@@ -6,3 +6,4 @@ bench/results/
 bench/competitors/
 web/dist/
 dist/
+__pycache__/
