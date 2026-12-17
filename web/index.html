@@ -3,205 +3,191 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mortin: memory for AI coding agents</title>
-  <meta name="description" content="Mortin gives coding agents a memory that checks the code before it speaks. One command to install. Zero false memories served across 300 benchmark checks.">
-  <meta property="og:title" content="Mortin: memory for AI coding agents">
-  <meta property="og:description" content="A memory for coding agents that checks the code before every answer. One command to install.">
-  <meta name="theme-color" content="#04060b">
+  <title>Mortin: memory for coding agents, sealed to the code</title>
+  <meta name="description" content="Mortin keeps what your coding agent learns between sessions, ties each memory to the lines it describes, and holds it back when that code changes. 0 of 300 false memories served in a 15-case benchmark.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="Mortin: memory for coding agents, sealed to the code">
+  <meta property="og:description" content="Every memory is checked against the code before your agent sees it.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="scene" aria-hidden="true"></canvas>
 
-  <header class="nav">
-    <a class="brand" href="./" aria-label="Mortin home"><span class="brand__mark" aria-hidden="true"></span>mortin</a>
-    <nav aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#benchmark">Benchmark</a>
-      <a href="#install">Install</a>
-    </nav>
-    <a class="btn btn--solid btn--sm" href="install.html">Install Mortin</a>
+  <header class="bar">
+    <div class="wrap bar__row">
+      <a class="mark" href="./" aria-label="Mortin home"><svg viewBox="0 0 20 28" aria-hidden="true"><path d="M4 0h12l4 4v24H0V4z"/><circle cx="10" cy="5" r="2"/></svg>mortin</a>
+      <nav aria-label="Main">
+        <a href="#custody">How it works</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="install.html">Docs</a>
+      </nav>
+      <a class="btn btn--sm" href="#install">Install</a>
+    </div>
   </header>
 
-  <main id="main">
-    <!-- 0. Hero -->
-    <section class="hero" data-scene>
-      <div class="wrap hero__inner">
-        <p class="eyebrow" data-enter>Memory for AI coding agents</p>
-        <h1 class="display" data-enter>
-          <span class="line">Memory for coding agents</span>
-          <span class="line">that <em>checks the code</em> first.</span>
-        </h1>
-        <p class="lede" data-enter>Your agent keeps what it learned about your codebase across sessions, clears and model switches. Before any memory reaches the prompt, Mortin confirms the code still says it.</p>
-        <div class="hero__actions" data-enter>
-          <a class="btn btn--solid" href="#install">Install Mortin</a>
-          <a class="btn btn--ghost" href="#benchmark">See the benchmark</a>
-        </div>
-        <dl class="hero__fact" data-enter>
-          <dt><span class="mono">0</span> of 300</dt>
-          <dd>false memories served in our hallucination benchmark, across 15 kinds of code change.</dd>
-        </dl>
-      </div>
-      <div class="scroll-cue" aria-hidden="true"><span></span></div>
-    </section>
-
-    <!-- 1. Problem: pinned chapter -->
-    <section class="chapter" id="problem" data-scene>
-      <div class="chapter__sticky">
-        <div class="wrap chapter__grid">
-          <div class="chapter__text">
-            <p class="eyebrow">The problem</p>
-            <h2 class="h2">Agent memory goes stale <em>the moment code changes.</em></h2>
-            <p>A note that was true on Monday is false after Tuesday's commit. Most memory tools still hand it to the agent, and the agent acts on it as fact.</p>
-            <ul class="ticks">
-              <li><span class="dot dot--red"></span>A signature gains a parameter</li>
-              <li><span class="dot dot--red"></span>A constant changes value</li>
-              <li><span class="dot dot--red"></span>A function is renamed or deleted</li>
-            </ul>
+  <main id="main" tabindex="-1">
+    <section class="hero" data-t="0">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <h1 data-enter>Memory for coding agents, sealed to the code.</h1>
+          <p class="lede" data-enter style="--i:1">Mortin keeps what your agent learns, ties each memory to the lines it describes, and withholds it when they change.</p>
+          <div class="cmd" data-enter style="--i:2">
+            <code id="cmd-hero">npx mortin setup</code>
+            <button class="btn" type="button" data-copy="#cmd-hero">Copy command</button>
           </div>
+          <p class="copied" aria-live="polite" data-copied></p>
+          <p class="hero__fact" data-enter style="--i:3"><strong>0 of 300</strong> false memories served in a 15-case benchmark against five other memory tools. <a href="#benchmark">Read the case file</a></p>
         </div>
       </div>
     </section>
 
-    <!-- 2. How: pinned chapter -->
-    <section class="chapter" id="how" data-scene>
-      <div class="chapter__sticky">
-        <div class="wrap chapter__grid">
-          <div class="chapter__text">
-            <p class="eyebrow">How it works</p>
-            <h2 class="h2">Every memory is checked <em>before it is served.</em></h2>
-            <ol class="steps">
-              <li>
-                <span class="steps__n mono">A</span>
-                <div><h3>Learns while the agent reads</h3><p>Facts about your code are recorded as your agent works. Nothing to write by hand.</p></div>
-              </li>
-              <li>
-                <span class="steps__n mono">B</span>
-                <div><h3>Checks against the code as it is now</h3><p>On every prompt, each memory is tested against the current code in milliseconds.</p></div>
-              </li>
-              <li>
-                <span class="steps__n mono">C</span>
-                <div><h3>Serves the true, withholds the rest</h3><p>Moved code is followed. Changed code is withheld until your agent reads it again.</p></div>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Benchmark: bright -->
-    <section class="bench" id="benchmark" data-scene>
+    <section id="custody" class="custody" aria-labelledby="custody-h">
       <div class="wrap">
-        <header class="bench__head">
-          <p class="eyebrow eyebrow--ink">Benchmark</p>
-          <h2 class="h2">False memories served, <em>tool by tool.</em></h2>
-          <p>Six memory tools, 15 kinds of code change, 20 commits. Truth is the code at each commit, checked the same way for every tool.</p>
-        </header>
-
-        <div class="bench__grid">
-          <figure class="panel panel--chart" aria-labelledby="chart-title">
-            <div class="panel__bar">
-              <h3 id="chart-title" class="mono">Hallucination rate vs recall</h3>
-              <span class="mono muted">lower-right wins</span>
+        <h2 id="custody-h" class="custody__h">Every memory keeps a chain of custody.</h2>
+      </div>
+      <ol class="custody__log wrap">
+        <li class="entry" id="step-1" data-t="1">
+          <div class="entry__row">
+            <p class="entry__when"><time>14:02</time><span class="stamp">Recorded</span></p>
+            <div class="entry__body">
+              <h3>The agent reads the code and draws a conclusion.</h3>
+              <p>Your agent opens <code>src/orders.ts</code> and works out that the refund window is 30 days. Mortin files that as a memory and seals it to line 4.</p>
+              <p class="entry__sig">Signed <span>claude</span></p>
             </div>
-            <svg class="scatter" viewBox="0 0 560 360" role="img" aria-label="Scatter chart. Mortin: 0% hallucination, 100% recall. agentmemory: 16.7% hallucination, 100% recall. memorix with suspects served: 5.7%, 100%. Serena: 0%, 66.7%. Aider repo map: 0%, 58.7%. memorix: 0%, 6%."></svg>
-          </figure>
-
-          <div class="stats">
-            <div class="stat"><span class="stat__v" data-count="0" data-suffix=" / 300">0 / 300</span><span class="stat__k">false claims served by Mortin</span></div>
-            <div class="stat"><span class="stat__v" data-count="100" data-suffix="%">100%</span><span class="stat__k">of true claims still served</span></div>
-            <div class="stat"><span class="stat__v" data-count="99" data-suffix=" ms">99 ms</span><span class="stat__k">median check per step</span></div>
-            <div class="stat"><span class="stat__v" data-count="203" data-suffix="">203</span><span class="stat__k">median context tokens per step</span></div>
           </div>
+        </li>
+        <li class="entry" id="step-2" data-t="2">
+          <div class="entry__row">
+            <p class="entry__when"><time>14:20</time><span class="stamp">Checked</span></p>
+            <div class="entry__body">
+              <h3>Before every prompt, the seal is checked.</h3>
+              <p>Mortin compares the memory with the file on disk and in git. The seal is intact, so the memory goes into the prompt, with where it came from.</p>
+              <p class="entry__sig">Signed <span>mortin</span></p>
+            </div>
+          </div>
+        </li>
+        <li class="entry" id="step-3" data-t="3">
+          <div class="entry__row">
+            <p class="entry__when"><time>15:41</time><span class="stamp">Moved</span></p>
+            <div class="entry__body">
+              <h3>Code that only moved keeps its memory.</h3>
+              <p>Someone adds a function above it and the line becomes 6. The seal follows the code, so the memory still holds and your agent keeps it.</p>
+              <p class="entry__sig">Signed <span>mortin</span></p>
+            </div>
+          </div>
+        </li>
+        <li class="entry" id="step-4" data-t="4">
+          <div class="entry__row">
+            <p class="entry__when"><time>16:05</time><span class="stamp stamp--void">Withheld</span></p>
+            <div class="entry__body">
+              <h3>Code that changed breaks the seal.</h3>
+              <p>The 30 becomes a 14. The seal breaks, the old memory is held back, and the agent is told it is no longer valid instead of acting on it.</p>
+              <p class="entry__sig">Signed <span>mortin</span></p>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="benchmark" class="paper bench" aria-labelledby="bench-h">
+      <div class="wrap">
+        <div class="bench__head">
+          <h2 id="bench-h">The case file: 15 code changes, 6 memory tools.</h2>
+          <p>We changed real code in 15 ways and asked each tool what it still believed. A false memory is one that describes code that is no longer there. Each tool saw the same commits and the same questions.</p>
         </div>
 
-        <figure class="panel panel--cases" aria-labelledby="cases-title">
-          <div class="panel__bar">
-            <h3 id="cases-title" class="mono">15 code changes, one row each</h3>
-            <span class="legend mono"><i class="dot dot--blue"></i>clean <i class="dot dot--red"></i>served a false claim <i class="dot dot--off"></i>served nothing</span>
-          </div>
-          <div class="cases" role="table" aria-label="Per-case results"></div>
-        </figure>
+        <table class="ledger">
+          <caption class="sr">False memories served and true memories kept, per tool</caption>
+          <thead>
+            <tr><th scope="col">Tool</th><th scope="col">False memories served</th><th scope="col">True memories still served</th></tr>
+          </thead>
+          <tbody data-ledger></tbody>
+        </table>
 
-        <p class="bench__real">On three real repositories (564 claims, 4,512 checks over 10 commit windows) Mortin served stale facts <strong>0.0%</strong> of the time against <strong>5.7%</strong> for plain notes, while keeping <strong>78.3%</strong> of true claims. Run on 13 December 2026.</p>
+        <div class="cases" data-cases>
+          <h3>Case by case</h3>
+          <p class="cases__key"><span class="mk mk--ok"></span>no false memory <span class="mk mk--bad"></span>served a false memory <span class="mk mk--none"></span>served nothing</p>
+          <div class="cases__scroll"></div>
+        </div>
+
+        <ol class="findings" aria-label="Further findings">
+          <li><span class="findings__n">F1</span><p><strong>564 memories, 4,512 checks.</strong> On three real repositories over ten commit windows, Mortin served 0.0% stale memories. Plain notes served 5.7%.</p></li>
+          <li><span class="findings__n">F2</span><p><strong>99 ms</strong> median to check and serve memory for one agent step.</p></li>
+          <li><span class="findings__n">F3</span><p><strong>203 tokens</strong> median memory added to each prompt.</p></li>
+        </ol>
+        <p class="findings__sig">Examined by the Mortin eval harness, run 13 Dec 2026</p>
       </div>
     </section>
 
-    <!-- 4. Install -->
-    <section class="connect" id="install" data-scene>
-      <div class="wrap connect__grid">
-        <div class="connect__text">
-          <p class="eyebrow">Install</p>
-          <h2 class="h2">One command. <em>Every agent you use.</em></h2>
-          <p>Run it in your repository. Mortin finds your agents, shows what it will add, and writes it when you say yes. No account, and your code stays on your machine.</p>
-          <div class="cmd cmd--lg">
-            <code id="cmd">npx mortin setup</code>
-            <button class="btn btn--solid btn--sm" type="button" data-copy="#cmd">Copy command</button>
+    <div class="tape" aria-hidden="true"><span>Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin · Do not serve if broken · </span></div>
+
+    <section id="install" class="paper install" aria-labelledby="install-h">
+      <div class="wrap install__grid">
+        <div>
+          <h2 id="install-h">Install it in the repository you work in.</h2>
+          <p>Setup finds the agents you use, shows the files it will add as a diff, and writes them when you say yes. No account and no key. Your code stays on your machine.</p>
+          <div class="cmd cmd--paper">
+            <code id="cmd-install">npx mortin setup</code>
+            <button class="btn" type="button" data-copy="#cmd-install">Copy command</button>
           </div>
-          <p class="copied mono" aria-live="polite" data-copied></p>
-          <ul class="hosts mono">
-            <li>Claude Code</li><li>Codex</li><li>Gemini CLI</li><li>Copilot CLI</li><li>Any MCP client</li>
-          </ul>
+          <p class="copied" aria-live="polite" data-copied></p>
+          <p class="hosts">Works with <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Gemini CLI</strong>, <strong>Copilot CLI</strong> and any MCP client. Needs Node 22.5 or newer and git. <a href="install.html">Install options</a></p>
         </div>
 
-        <div class="term" data-tabs>
-          <div class="term__bar" role="tablist" aria-label="What setup does">
+        <div class="term">
+          <div class="term__tabs" role="tablist" aria-label="What setup does">
             <button role="tab" aria-selected="true" aria-controls="t-run" id="tab-run">Setup</button>
             <button role="tab" aria-selected="false" aria-controls="t-mcp" id="tab-mcp" tabindex="-1">MCP config</button>
             <button role="tab" aria-selected="false" aria-controls="t-tools" id="tab-tools" tabindex="-1">Agent tools</button>
           </div>
-<pre class="term__body" role="tabpanel" id="t-run" aria-labelledby="tab-run"><code><span class="c">~/my-app $</span> npx mortin setup
+<pre class="term__body" role="tabpanel" id="t-run" aria-labelledby="tab-run" tabindex="0"><code><span class="c">~/my-app $</span> npx mortin setup
 Setting up Mortin for: claude, codex
 
-<span class="s">+++ .claude/settings.json</span>   hooks: session start, prompt, tools
-<span class="s">+++ .mcp.json</span>                mcpServers.mortin
-<span class="s">+++ CLAUDE.md</span>                 how to read the memory block
-<span class="s">+++ .codex/hooks.json</span>       hooks: session start, prompt, tools
-<span class="s">+++ AGENTS.md</span>                 how to read the memory block
+<span class="a">+++ .claude/settings.json</span>  hooks: session start, prompt, tools
+<span class="a">+++ .mcp.json</span>              mcpServers.mortin
+<span class="a">+++ CLAUDE.md</span>              how to read the memory block
+<span class="a">+++ .codex/hooks.json</span>      hooks: session start, prompt, tools
+<span class="a">+++ AGENTS.md</span>              how to read the memory block
 
-Write 5 file(s)? [Y/n] <span class="k">y</span>
+Write 5 file(s)? [Y/n] y
 wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
-<pre class="term__body" role="tabpanel" id="t-mcp" aria-labelledby="tab-mcp" hidden><code><span class="c">// .mcp.json, written by setup. Works in any MCP client.</span>
+<pre class="term__body" role="tabpanel" id="t-mcp" aria-labelledby="tab-mcp" tabindex="0" hidden><code><span class="c">// .mcp.json, written by setup</span>
 {
-  <span class="k">"mcpServers"</span>: {
-    <span class="k">"mortin"</span>: {
-      <span class="k">"command"</span>: <span class="s">"npx"</span>,
-      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"mortin"</span>, <span class="s">"mcp"</span>]
+  "mcpServers": {
+    "mortin": {
+      "command": "npx",
+      "args": ["-y", "mortin", "mcp"]
     }
   }
 }</code></pre>
-<pre class="term__body" role="tabpanel" id="t-tools" aria-labelledby="tab-tools" hidden><code><span class="c"># what your agent can call</span>
-<span class="k">mortin_recall</span>     what is known about a file, checked first
-<span class="k">mortin_remember</span>   keep a fact about the code
-<span class="k">mortin_verify</span>     re-confirm a memory after reading the code
-<span class="k">mortin_why</span>        where a memory came from
-<span class="k">mortin_dead_end</span>   record a fix that failed
-<span class="k">mortin_read</span>       read code and remember it in one step
-<span class="k">mortin_search</span>     search code and remember what matched</code></pre>
+<pre class="term__body" role="tabpanel" id="t-tools" aria-labelledby="tab-tools" tabindex="0" hidden><code><span class="c"># what your agent can call</span>
+<span class="a">mortin_recall</span>     what is known about a file, checked first
+<span class="a">mortin_remember</span>   keep a fact about the code
+<span class="a">mortin_verify</span>     re-confirm a memory after reading the code
+<span class="a">mortin_why</span>        where a memory came from
+<span class="a">mortin_dead_end</span>   record a fix that failed
+<span class="a">mortin_read</span>       read code and remember it in one step
+<span class="a">mortin_search</span>     search code and remember what matched</code></pre>
         </div>
       </div>
     </section>
 
-    <!-- 5. Close -->
-    <section class="close" data-scene>
+    <section id="close" class="close" data-t="5" aria-labelledby="close-h">
       <div class="wrap close__inner">
-        <p class="close__word" aria-hidden="true">mortin</p>
-        <h2 class="h2">Give your agent a memory <em>it can trust.</em></h2>
-        <a class="btn btn--solid btn--lg" href="install.html">Install Mortin</a>
+        <h2 id="close-h">Give your agent a memory it can check.</h2>
+        <a class="btn btn--lg" href="#install">Install Mortin</a>
       </div>
     </section>
   </main>
 
   <footer class="foot">
     <div class="wrap foot__row">
-      <span class="brand brand--sm"><span class="brand__mark" aria-hidden="true"></span>mortin</span>
-      <span class="mono muted">Benchmark tables from the Mortin eval harness, December 2026. Product names are trademarks of their owners.</span>
-      <span class="mono muted">© 2026 Mortin</span>
+      <span>Mortin</span>
+      <span>Product names are trademarks of their owners.</span>
+      <a href="https://github.com/arhamkhan160/Mortin">Source on GitHub</a>
     </div>
   </footer>
 

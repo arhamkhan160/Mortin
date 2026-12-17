@@ -4,22 +4,31 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
-        "rule": "italic-serif-display",
+        "rule": "cramped-padding",
         "value": "*",
         "files": [
           "web/index.html"
         ],
-        "createdAt": "2026-12-17T02:10:02.952Z",
-        "reason": "user asked for voyc.ai's style, which mixes an italic serif phrase into sans headlines"
+        "createdAt": "2026-12-17T08:49:08.551Z",
+        "reason": "agent: static parse false positive; .paper sections inset by .wrap margins, live-page detect did not flag; tape band is an edge-to-edge decorative strip"
       },
       {
-        "rule": "italic-serif-display",
+        "rule": "tight-leading",
         "value": "*",
         "files": [
-          "web/connect.html"
+          "web/index.html"
         ],
-        "createdAt": "2026-12-17T02:10:03.094Z",
-        "reason": "user asked for voyc.ai's style, which mixes an italic serif phrase into sans headlines"
+        "createdAt": "2026-12-17T08:49:08.704Z",
+        "reason": "agent: single-line aria-hidden decorative tamper-tape band (.tape), not body text"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-17T08:49:08.839Z",
+        "reason": "agent: aria-hidden decorative tamper-tape band repeating a slogan, world signature per direction contract"
       }
     ]
   }

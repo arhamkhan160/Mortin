@@ -1,70 +1,51 @@
-import Lenis from 'lenis';
 import { createScene } from './scene.js';
 import { renderBenchmark } from './bench.js';
 import { wireCopy } from './copy.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// ---- smooth scroll ----
-const lenis = reduce ? null : new Lenis({ lerp: 0.09 });
-document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-  const el = document.querySelector(a.getAttribute('href'));
-  if (!el) return;
-  e.preventDefault();
-  lenis ? lenis.scrollTo(el, { duration: 1.4 }) : el.scrollIntoView();
-  if (a.getAttribute('href') === '#main') el.focus?.();
-}));
-
-// ---- hero entrance ----
-document.querySelectorAll('[data-enter]').forEach((el, i) => el.style.setProperty('--i', i));
 requestAnimationFrame(() => document.documentElement.classList.add('is-ready'));
 
-// ---- scene ----
 const canvas = document.getElementById('scene');
 let scene = null;
-try { scene = createScene(canvas); } catch (err) { canvas.remove(); console.warn('WebGL unavailable', err); }
+try { scene = createScene(canvas); scene.resize(); } catch (err) { canvas.remove(); console.warn('WebGL unavailable', err); }
 
-const sections = [...document.querySelectorAll('[data-scene]')];
-let tops = [];
-const measure = () => { tops = sections.map(s => s.getBoundingClientRect().top + scrollY); };
+// Scroll position as a scene time: each [data-t] marker owns a value, and t runs between
+// neighbouring markers as their centres pass the middle of the screen.
+const marks = [...document.querySelectorAll('[data-t]')].map(el => ({ el, v: +el.dataset.t }));
+let centres = [];
+const measure = () => { centres = marks.map(m => { const r = m.el.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
 measure();
 addEventListener('resize', () => { measure(); scene?.resize(); });
 addEventListener('load', measure);
+document.fonts.ready.then(measure);
 
-function sceneT(y) {
-  let i = 0;
-  while (i < tops.length - 1 && y >= tops[i + 1]) i++;
-  if (i === tops.length - 1) return i;
-  return i + (y - tops[i]) / (tops[i + 1] - tops[i]);
+function sceneT() {
+  const y = scrollY + innerHeight / 2;
+  if (y <= centres[0]) return marks[0].v;
+  for (let i = 0; i < marks.length - 1; i++) {
+    if (y < centres[i + 1]) return marks[i].v + (marks[i + 1].v - marks[i].v) * (y - centres[i]) / (centres[i + 1] - centres[i]);
+  }
+  return marks[marks.length - 1].v;
 }
 
 addEventListener('pointermove', e => scene?.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
 
-// ---- chapter steps light up with the check ----
-const steps = [...document.querySelectorAll('.steps li')];
-const nav = document.querySelector('.nav');
-const bench = document.getElementById('benchmark');
-const install = document.getElementById('install');
-
+const bar = document.querySelector('.bar');
+const papers = [...document.querySelectorAll('.paper, .tape')];
 function tick(time) {
-  lenis?.raf(time);
-  const y = lenis ? lenis.scroll : scrollY;
-  const t = sceneT(y);
-  steps.forEach((li, i) => li.classList.toggle('is-on', t >= 1.95 + i * 0.2));
-
-  const b = bench.getBoundingClientRect();
-  nav.classList.toggle('is-light', b.top < 60 && b.bottom > 60);
-  // the bright section covers the canvas: skip the GPU work
-  const covered = b.top <= 0 && b.bottom >= innerHeight && install.getBoundingClientRect().top >= innerHeight;
-  if (scene && !covered) { scene.setT(reduce ? Math.round(t) : t); scene.frame(reduce ? 0 : time); }
+  // the top bar takes the colour of whatever is under it
+  bar.classList.toggle('is-paper', papers.some(p => { const r = p.getBoundingClientRect(); return r.top < 40 && r.bottom > 40; }));
+  // paper sections hide the canvas completely: skip the GPU work then
+  const covered = papers.some(p => { const r = p.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight; });
+  if (scene && !covered) { scene.setT(sceneT()); scene.frame(time, reduce); }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
-// ---- benchmark ----
-renderBenchmark(bench);
+renderBenchmark(document.getElementById('benchmark'));
+wireCopy();
 
-// ---- install tabs ----
+// install tabs (WAI-ARIA tabs: arrows move between them)
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 function select(tab) {
   tabs.forEach(t => {
@@ -83,5 +64,3 @@ tabs.forEach((tab, i) => {
     select(next); next.focus();
   });
 });
-
-wireCopy();

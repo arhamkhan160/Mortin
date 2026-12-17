@@ -1,270 +1,282 @@
-// The scene: a slab of code, memories pinned to its lines, and a check that sweeps through.
-// Everything is a pure function of `t` (scroll position in sections) plus idle time,
-// so scrolling back plays it in reverse.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-const C = {
-  dimTok: new THREE.Color('#1d2b52'),
-  tok: new THREE.Color('#3a5cb8'),
-  key: new THREE.Color('#5b8cff'),
-  hot: new THREE.Color('#8fd3ff'),
-  red: new THREE.Color('#ff3b52'),
-  pin: new THREE.Color('#4f86ff'),
-  lock: new THREE.Color('#a8e1ff'),
-};
+// One exhibit tag on a rail, sealed to its code with tamper tape. Scroll position `t`:
+// 0 hero, 1 recorded, 2 checked, 3 moved, 4 code changed (seal tears), 5 close (the whole rack).
 
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
-const lerp = (a, b, k) => a + (b - a) * k;
-function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const W = 1, H = 1.56, DEPTH = 0.008, HOLE_Y = H / 2 - 0.12, RAIL_Y = 1.45;
+const TW = W, TH = 0.19, JAG = 0.035;
+const PX = 1024, PY = Math.round(PX * H / W);
+const TAPE_Y_PX = 1032, TAPE_Y = H / 2 - (TAPE_Y_PX / PY) * H;
 
-// Camera keyframes, one per page section. t = section index.
-const KEYS = [
-  { cam: [0, 0.3, 11.5], look: [0, 0, 0], gx: 3.6, ry: -0.6 },
-  { cam: [-0.6, 0.9, 11.5], look: [0.2, 0.3, 0], gx: 3.2, ry: -0.32 },
-  { cam: [0.2, -0.2, 11], look: [0.4, -0.1, 0], gx: 3.1, ry: -0.18 },
-  { cam: [0, 0, 14], look: [0, 0, 0], gx: 0, ry: 0 },
-  { cam: [0, 2.4, 19], look: [0, 0, 0], gx: 0, ry: 0.3 },
-  { cam: [0, -0.6, 16], look: [0, 0, 0], gx: 0, ry: 0 },
+const INK = '#0b0d10', INK2 = '#4a5160', PAPER = '#f5f6f7', TAPE = '#1f4fff';
+const SANS = 'Archivo', MONO = '"Martian Mono"', STENCIL = '"Big Shoulders Stencil Display"';
+
+const MAIN = { id: 'd-0001', file: 'src/orders.ts', line: 4, agent: 'claude', sealed: '12 DEC 14:02', claim: ['Refund window', 'is 30 days.'],
+  code: [['3', 'export function refundable(order) {'], ['4', '  const REFUND_DAYS = 30;']] };
+const NEW = { id: 'd-0007', file: 'src/orders.ts', line: 6, agent: 'claude', sealed: '12 DEC 16:06', claim: ['Refund window', 'is 14 days.'],
+  code: [['5', 'export function refundable(order) {'], ['6', '  const REFUND_DAYS = 14;']] };
+const RACK = [
+  { x: 1.35, len: 0.42, tag: { id: 'd-0002', file: 'src/auth/session.ts', line: 18, agent: 'codex', sealed: '11 DEC 09:40', claim: ['Sessions expire', 'after 12 hours.'], code: [['18', 'const SESSION_TTL = 12 * HOUR;']] } },
+  { x: 2.7, len: 0.66, tag: { id: 'd-0003', file: 'src/db/migrate.ts', line: 41, agent: 'gemini', sealed: '10 DEC 17:12', claim: ['Migrations run in', 'one transaction.'], code: [['41', 'await db.tx(async (tx) => {']] } },
+  { x: 4.05, len: 0.5, tag: { id: 'd-0004', file: 'src/cart/price.ts', line: 22, agent: 'claude', sealed: '9 DEC 11:03', claim: ['Prices are', 'stored in cents.'], code: [['22', 'total += item.cents * qty;']] } },
+  { x: -1.35, len: 0.6, hidden: true, tag: { id: 'd-0005', file: 'api/routes.ts', line: 7, agent: 'copilot', sealed: '8 DEC 15:30', claim: ['Every route needs', 'a signed token.'], code: [['7', 'router.use(requireToken);']] } },
+  { x: -2.7, len: 0.38, hidden: true, tag: { id: 'd-0006', file: 'src/mail/queue.ts', line: 12, agent: 'codex', sealed: '7 DEC 10:21', claim: ['Mail retries', 'three times.'], code: [['12', 'const MAX_RETRIES = 3;']] } },
 ];
+const LOG = [['14:02', 'recorded', 'line 4'], ['14:20', 'checked', 'intact'], ['15:41', 'moved', 'line 6, intact'], ['16:05', 'changed', 'VOID, withheld']];
 
-export function createScene(canvas, { x = 0 } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+// ---------- textures ----------
+function drawTag(ctx, tag, rows, scale = 1) {
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, PX, PY);
+  // paper fibre
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  ctx.strokeStyle = 'rgba(11,13,16,0.035)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 500; i++) { const x = rnd() * PX, y = rnd() * PY; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rnd() * 14 - 7, y + rnd() * 6 - 3); ctx.stroke(); }
+  // printed reinforcement ring round the eyelet
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(PX / 2, (0.12 / H) * PY, 78, 0, Math.PI * 2); ctx.stroke();
+
+  const L = 70, R = PX - 70;
+  ctx.fillStyle = INK; ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 132px ${STENCIL}`; ctx.fillText('EXHIBIT', L, 330);
+  ctx.font = `500 50px ${MONO}`; ctx.textAlign = 'right'; ctx.fillText(tag.id, R, 326); ctx.textAlign = 'left';
+  ctx.fillRect(L, 356, R - L, 8);
+
+  const field = (label, value, x, y, size = 40) => {
+    ctx.fillStyle = INK2; ctx.font = `800 30px ${STENCIL}`; ctx.letterSpacing = '2px'; ctx.fillText(label, x, y); ctx.letterSpacing = '0px';
+    ctx.fillStyle = INK; ctx.font = `600 ${size}px ${SANS}`; ctx.fillText(value, x, y + size + 10);
+  };
+  const line = rows >= 3 ? `${tag.line + 2}` : `${tag.line}`;
+  field('FILE', tag.file, L, 420);
+  field('LINE', rows >= 3 ? `${line}  (was ${tag.line})` : line, 640, 420);
+  field('AGENT', tag.agent, L, 530);
+  field('SEALED', tag.sealed, 640, 530);
+  ctx.fillStyle = INK2; ctx.font = `800 30px ${STENCIL}`; ctx.letterSpacing = '2px'; ctx.fillText('CLAIM', L, 650); ctx.letterSpacing = '0px';
+  ctx.fillStyle = INK; ctx.font = `700 64px ${SANS}`;
+  tag.claim.forEach((c, i) => ctx.fillText(c, L, 725 + i * 70));
+
+  // code as sealed
+  const top = 815;
+  ctx.fillStyle = INK; ctx.fillRect(L, top, R - L, 130);
+  ctx.font = `400 26px ${MONO}`;
+  tag.code.forEach(([n, src], i) => {
+    const y = top + 52 + i * 48 + (tag.code.length === 1 ? 24 : 0);
+    ctx.fillStyle = '#8a93a3'; ctx.fillText(n.padStart(2, ' '), L + 24, y);
+    ctx.fillStyle = '#e9ecf1'; ctx.fillText(src, L + 92, y);
+  });
+  // tamper residue: only visible once the tape is pulled
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, TAPE_Y_PX - (TH / H) * PY / 2, PX, (TH / H) * PY); ctx.clip();
+  ctx.fillStyle = 'rgba(31,79,255,0.82)'; ctx.font = `800 64px ${STENCIL}`;
+  for (let x = -40; x < PX; x += 190) ctx.fillText('VOID', x + ((x / 190) % 2 ? 0 : 20), TAPE_Y_PX + 24);
+  ctx.restore();
+
+  // custody log
+  const ly = 1168;
+  ctx.fillStyle = INK2; ctx.font = `800 30px ${STENCIL}`; ctx.letterSpacing = '2px'; ctx.fillText('CHAIN OF CUSTODY', L, ly); ctx.letterSpacing = '0px';
+  ctx.fillStyle = INK; ctx.fillRect(L, ly + 14, R - L, 3);
+  for (let i = 0; i < 4; i++) {
+    const y = ly + 66 + i * 62;
+    ctx.fillStyle = '#d5d9e0'; ctx.fillRect(L, y + 22, R - L, 2);
+    if (i >= rows) continue;
+    const [time, what, note] = (tag === MAIN ? LOG : [[tag.sealed.slice(-5), 'recorded', `line ${tag.line}`], [tag.sealed.slice(-5), 'checked', 'intact']])[i] || [];
+    if (!time) continue;
+    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = INK2; ctx.fillText(time, L, y);
+    ctx.fillStyle = INK; ctx.font = `600 32px ${SANS}`; ctx.fillText(what, L + 170, y);
+    ctx.font = `400 28px ${MONO}`; ctx.fillStyle = what === 'changed' ? TAPE : INK; ctx.fillText(note, L + 430, y);
+  }
+  ctx.restore();
+}
+
+function tagTexture(tag, rows, size = PX) {
+  const c = document.createElement('canvas'); c.width = size; c.height = Math.round(size * H / W);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  tex.repeat.set(1 / W, 1 / H); tex.offset.set(0.5, 0.5);
+  const draw = (t, r) => { drawTag(c.getContext('2d'), t, r, size / PX); tex.needsUpdate = true; };
+  draw(tag, rows);
+  return { tex, draw };
+}
+
+// zig-zag tear line shared by both halves so they interlock exactly
+const zig = v => { const k = (v * 9) % 1; return (k < 0.5 ? k * 4 - 1 : 3 - k * 4) * JAG * (0.6 + 0.4 * Math.sin(v * 21)); };
+
+function tapeHalf(side) {
+  const x0 = side < 0 ? -TW / 2 : -JAG, x1 = side < 0 ? JAG : TW / 2, w = x1 - x0;
+  const c = document.createElement('canvas'); c.width = Math.round(1024 * w / TW); c.height = 200;
+  const ctx = c.getContext('2d'), sx = c.width / w;
+  ctx.beginPath();
+  if (side < 0) { ctx.moveTo(0, 0); for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo((zig(v) - x0) * sx, v * c.height); } ctx.lineTo(0, c.height); }
+  else { ctx.moveTo(c.width, 0); for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo((zig(v) - x0) * sx, v * c.height); } ctx.lineTo(c.width, c.height); }
+  ctx.closePath(); ctx.fillStyle = TAPE; ctx.fill(); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.font = `800 84px ${STENCIL}`; ctx.textBaseline = 'middle';
+  const text = 'SEALED TO CODE · MORTIN · '; const step = ctx.measureText(text).width;
+  // text starts at the tape's left end in both halves, so it runs on across the tear
+  for (let x = (-TW / 2 - x0) * sx; x < c.width; x += step) ctx.fillText(text, x, 104);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(0, 14, c.width, 4); ctx.fillRect(0, c.height - 18, c.width, 4);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, TH), new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.5, roughness: 0.38, side: THREE.DoubleSide }));
+  mesh.castShadow = true;
+  // hinge on the outer edge so the torn end lifts off the tag
+  const hinge = new THREE.Group();
+  hinge.position.set(side < 0 ? -TW / 2 : TW / 2, TAPE_Y, DEPTH / 2 + 0.002);
+  mesh.position.x = side < 0 ? w / 2 : -w / 2;
+  hinge.add(mesh);
+  return hinge;
+}
+
+function drawStamp(c) {
+  const ctx = c.getContext('2d');
+  ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, c.width, c.height);
+  const VOID = '#d3263b';
+  ctx.strokeStyle = VOID; ctx.lineWidth = 12; ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+  ctx.fillStyle = VOID; ctx.font = `800 150px ${STENCIL}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('WITHHELD', c.width / 2, 120);
+  ctx.font = `500 34px ${MONO}`; ctx.fillText('CODE CHANGED', c.width / 2, 208);
+  // worn rubber: knock out specks
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 900; i++) { ctx.beginPath(); ctx.arc(Math.random() * c.width, Math.random() * c.height, Math.random() * 3.2, 0, 7); ctx.fill(); }
+}
+
+function stampMesh() {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 260;
+  drawStamp(c);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.173), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
+  m.position.set(0.1, -0.075, DEPTH / 2 + 0.004); m.rotation.z = -0.08;
+  return m;
+}
+
+function makeShape() {
+  const s = new THREE.Shape(), c = 0.16;
+  s.moveTo(-W / 2, -H / 2); s.lineTo(W / 2, -H / 2); s.lineTo(W / 2, H / 2 - c); s.lineTo(W / 2 - c, H / 2);
+  s.lineTo(-W / 2 + c, H / 2); s.lineTo(-W / 2, H / 2 - c); s.closePath();
+  const hole = new THREE.Path(); hole.absarc(0, HOLE_Y, 0.042, 0, Math.PI * 2, true); s.holes.push(hole);
+  return s;
+}
+
+export function createScene(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#04060b'); // not setClearColor: that skips colour management inside the composer
-  scene.fog = new THREE.Fog('#04060b', 12, 30);
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  scene.background = new THREE.Color('#0b0d10');
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
 
-  const world = new THREE.Group();
-  scene.add(world);
-  const slab = new THREE.Group();
-  world.add(slab);
+  scene.add(new THREE.HemisphereLight(0xeef2ff, 0x1a1d24, 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 3.4);
+  key.position.set(-2.4, 3.6, 4.2); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left: -6, right: 7, top: 3, bottom: -3, near: 1, far: 14 });
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x7d96ff, 0.5); fill.position.set(4, 1, 2); scene.add(fill);
 
-  // ---- code lines: one instanced mesh, every token a thin bar ----
-  const R = rng(7);
-  const LINES = 54, LH = 0.135, TOP = (LINES * LH) / 2;
-  const tokens = []; // {line, x, w, w2, y, col}
-  let indent = 0;
-  for (let i = 0; i < LINES; i++) {
-    if (R() < 0.12 && indent > 0) indent--;
-    else if (R() < 0.2 && indent < 4) indent++;
-    if (R() < 0.08) continue; // blank line
-    let x = -2.5 + indent * 0.3;
-    const n = 1 + Math.floor(R() * 4);
-    for (let k = 0; k < n; k++) {
-      const w = 0.18 + R() * (k === 0 ? 0.6 : 1.1);
-      if (x + w > 2.6) break;
-      const col = k === 0 && R() < 0.45 ? C.key : R() < 0.12 ? C.hot : R() < 0.5 ? C.tok : C.dimTok;
-      tokens.push({ line: i, x, w, w2: 0.15 + R() * 1.2, y: TOP - i * LH, col });
-      x += w + 0.09;
-    }
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ color: 0x15181d, roughness: 0.95 }));
+  wall.position.z = -0.7; wall.receiveShadow = true; scene.add(wall);
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 14, 16), new THREE.MeshStandardMaterial({ color: 0x9aa1ad, metalness: 0.85, roughness: 0.32 }));
+  rail.rotation.z = Math.PI / 2; rail.position.set(1, RAIL_Y, 0); rail.castShadow = true; scene.add(rail);
+
+  const geo = new THREE.ExtrudeGeometry(makeShape(), { depth: DEPTH, bevelEnabled: false });
+  geo.translate(0, 0, -DEPTH / 2);
+  const edge = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.9 });
+  const eyeletGeo = new THREE.TorusGeometry(0.058, 0.016, 12, 32);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xb9bec7, metalness: 0.85, roughness: 0.3 });
+  const stringMat = new THREE.MeshStandardMaterial({ color: 0xe6e1d6, roughness: 1 });
+
+  function hang(x, len, tex) {
+    const pivot = new THREE.Group(); pivot.position.set(x, RAIL_Y, 0);
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, len, 6), stringMat);
+    str.position.y = -len / 2; str.castShadow = true; pivot.add(str);
+    const body = new THREE.Group(); body.position.y = -len - HOLE_Y; pivot.add(body);
+    const tag = new THREE.Mesh(geo, [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), edge]);
+    tag.castShadow = true; tag.receiveShadow = true; body.add(tag);
+    const eye = new THREE.Mesh(eyeletGeo, metal); eye.position.set(0, HOLE_Y, 0); body.add(eye);
+    scene.add(pivot);
+    return { pivot, body, angle: 0, vel: 0 };
   }
-  const barGeo = new THREE.BoxGeometry(1, 0.075, 0.03);
-  barGeo.translate(0.5, 0, 0);
-  const bars = new THREE.InstancedMesh(barGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), tokens.length);
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  tokens.forEach((tk, i) => { m4.makeScale(tk.w, 1, 1).setPosition(tk.x, tk.y, 0); bars.setMatrixAt(i, m4); bars.setColorAt(i, tk.col); });
-  slab.add(bars);
 
-  // backplate + frame
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(5.8, LINES * LH + 0.8), new THREE.MeshBasicMaterial({ color: '#060b18', transparent: true, opacity: 0.85 }));
-  plate.position.set(0.05, -LH / 2, -0.06);
-  slab.add(plate);
-  const border = new THREE.LineSegments(new THREE.EdgesGeometry(plate.geometry), new THREE.LineBasicMaterial({ color: '#2f6bff', transparent: true, opacity: 0.35 }));
-  border.position.copy(plate.position);
-  slab.add(border);
-  // gutter ticks (line numbers)
-  const gut = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.12, 0.03), new THREE.MeshBasicMaterial({ color: '#1a2a55' }), LINES);
-  for (let i = 0; i < LINES; i++) { m4.makeTranslation(-2.72, TOP - i * LH, 0); gut.setMatrixAt(i, m4); }
-  slab.add(gut);
+  // the main exhibit
+  const main = tagTexture(MAIN, 1);
+  const hero = hang(0, 0.55, main.tex);
+  const tapeL = tapeHalf(-1), tapeR = tapeHalf(1);
+  hero.body.add(tapeL, tapeR);
+  const stamp = stampMesh(); hero.body.add(stamp);
 
-  // ---- memory pins ----
-  const lineFirstToken = new Map();
-  tokens.forEach((tk, i) => { if (!lineFirstToken.has(tk.line)) lineFirstToken.set(tk.line, []); lineFirstToken.get(tk.line).push(i); });
-  const anchorLines = [...lineFirstToken.keys()].filter((_, i) => i % 4 === 1).slice(0, 12);
-  const STALE = new Set([1, 4, 6, 9, 11]);
-  const pinGeo = new THREE.BoxGeometry(1.05, 0.46, 0.03);
-  const pinEdge = new THREE.EdgesGeometry(pinGeo);
-  const lineGeo = new THREE.BoxGeometry(1, 0.045, 0.01); lineGeo.translate(0.5, 0, 0);
-  const ringGeo = new THREE.RingGeometry(0.62, 0.66, 48);
-  const pins = anchorLines.map((ln, k) => {
-    const idx = lineFirstToken.get(ln);
-    const last = tokens[idx[idx.length - 1]];
-    const side = k % 3 === 2 ? -1 : 1;
-    const home = new THREE.Vector3(side > 0 ? 3.2 + (k % 2) * 0.9 : -3.6 - (k % 2) * 0.5, last.y + (R() - 0.5) * 0.25, 0.9 + R() * 1.4);
-    const g = new THREE.Group();
-    const face = new THREE.Mesh(pinGeo, new THREE.MeshBasicMaterial({ color: '#081230', transparent: true, opacity: 0.92 }));
-    const edge = new THREE.LineSegments(pinEdge, new THREE.LineBasicMaterial({ color: C.pin.clone(), transparent: true, toneMapped: false }));
-    const l1 = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: C.pin.clone(), toneMapped: false, transparent: true }));
-    l1.scale.x = 0.55; l1.position.set(-0.4, 0.07, 0.02);
-    const l2 = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: '#2a3f7a', transparent: true }));
-    l2.scale.x = 0.8; l2.position.set(-0.4, -0.07, 0.02);
-    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: C.lock, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
-    g.add(face, edge, l1, l2, ring);
-    g.position.copy(home);
-    slab.add(g);
-    const anchor = new THREE.Vector3(side > 0 ? last.x + last.w : -2.5, last.y, 0);
-    const lg = new THREE.BufferGeometry().setFromPoints([home, anchor]);
-    const link = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#2f6bff', transparent: true, opacity: 0.5 }));
-    slab.add(link);
-
-    // fragments for stale pins
-    let frags = null;
-    if (STALE.has(k)) {
-      const N = 42, pos = new Float32Array(N * 3), vel = [];
-      for (let i = 0; i < N; i++) vel.push(new THREE.Vector3((R() - 0.5) * 2.4, (R() - 0.2) * 1.6, (R() - 0.3) * 1.8));
-      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      frags = new THREE.Points(fg, new THREE.PointsMaterial({ color: C.red, size: 0.06, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
-      frags.userData.vel = vel;
-      slab.add(frags);
-    }
-    return { k, g, face, edge, l1, ring, link, home, anchor, line: ln, idx, stale: STALE.has(k), frags, phase: R() * 6.28, seed: R() };
+  const rack = RACK.map(r => {
+    const tex = tagTexture(r.tag, 2, 512).tex;
+    const h = hang(r.x, r.len, tex);
+    h.body.add(tapeHalf(-1), tapeHalf(1));
+    h.hidden = !!r.hidden; h.phase = r.x * 1.7;
+    return h;
   });
-  const keepers = pins.filter(p => !p.stale);
 
-  // ---- the check: a scan line sweeping down the slab ----
-  const scan = new THREE.Group();
-  const scanCore = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.025), new THREE.MeshBasicMaterial({ color: '#cfeeff', transparent: true, toneMapped: false }));
-  const scanGlow = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.2), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uO: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'varying vec2 vUv; uniform float uO; void main(){ float d=abs(vUv.y-.5)*2.; float a=pow(1.-d,3.)*(vUv.y>.5?1.:.35); float e=smoothstep(0.,.15,vUv.x)*smoothstep(1.,.85,vUv.x); gl_FragColor=vec4(.25,.55,1.,a*e*uO*.55); }',
-  }));
-  scanGlow.position.y = 0.3;
-  scan.add(scanGlow, scanCore);
-  scan.position.z = 0.4;
-  slab.add(scan);
+  // redraw once the faces are loaded
+  Promise.all([`800 40px ${STENCIL}`, `500 20px ${MONO}`, `700 40px ${SANS}`].map(f => document.fonts.load(f))).then(() => {
+    main.draw(swapped ? NEW : MAIN, swapped ? 2 : rows);
+    drawStamp(stamp.material.map.image); stamp.material.map.needsUpdate = true; RACK.forEach((r, i) => drawTag(rack[i].body.children[0].material[0].map.image.getContext('2d'), r.tag, 2, 0.5));
+    rack.forEach(h => { h.body.children[0].material[0].map.needsUpdate = true; });
+    [tapeL, tapeR].forEach((t, i) => { const fresh = tapeHalf(i ? 1 : -1); t.children[0].material.map = fresh.children[0].material.map; });
+    rack.forEach(h => h.body.children.slice(2).forEach((t, i) => { const fresh = tapeHalf(i ? 1 : -1); t.children[0].material.map = fresh.children[0].material.map; }));
+  });
 
-  // ---- dust ----
-  const DN = 1400, dpos = new Float32Array(DN * 3);
-  for (let i = 0; i < DN; i++) { dpos[i * 3] = (R() - 0.5) * 40; dpos[i * 3 + 1] = (R() - 0.5) * 26; dpos[i * 3 + 2] = (R() - 0.5) * 24 - 4; }
-  const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
-  const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ color: '#4f7dff', size: 0.035, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(dust);
+  let t = 0, rows = 1, swapped = false, px = 0, py = 0, last = 0;
 
-  // ---- post ----
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.75, 0.4, 0.25);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-
-  // ---- state ----
-  let t = 0, px = 0, py = 0, sx = 0, sy = 0, narrow = false;
-  const cam = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3();
-
-  function resize() {
-    const w = innerWidth, h = innerHeight;
-    narrow = w / h < 0.9;
-    renderer.setSize(w, h, false);
-    composer.setSize(w, h);
-    bloom.resolution.set(w, h);
-    camera.aspect = w / h;
-    camera.fov = narrow ? 52 : 38;
-    camera.updateProjectionMatrix();
-  }
-  resize();
-
-  function key(tt) {
-    const i = clamp(Math.floor(tt), 0, KEYS.length - 1), j = Math.min(i + 1, KEYS.length - 1);
-    const k = smooth(0, 1, tt - i), a = KEYS[i], b = KEYS[j];
-    cam.set(lerp(a.cam[0], b.cam[0], k), lerp(a.cam[1], b.cam[1], k), lerp(a.cam[2], b.cam[2], k));
-    look.set(lerp(a.look[0], b.look[0], k), lerp(a.look[1], b.look[1], k), lerp(a.look[2], b.look[2], k));
-    return { gx: lerp(a.gx, b.gx, k), ry: lerp(a.ry, b.ry, k) };
-  }
-
-  function frame(time) {
-    const s = time * 0.001;
-    sx = lerp(sx, px, 0.05); sy = lerp(sy, py, 0.05);
-    const { gx, ry } = key(t);
-
-    world.position.x = narrow ? 0 : gx + x;
-    world.position.y = narrow ? 1.4 : 0;
-    world.rotation.y = ry + sx * 0.12 + Math.sin(s * 0.3) * 0.02;
-    world.rotation.x = -sy * 0.06;
-    camera.position.copy(cam).add(tmp.set(sx * 0.6, -sy * 0.4, narrow ? 6 : 0));
-    camera.lookAt(look);
-
-    const stale = smooth(1.0, 1.5, t);      // chapter 1: code changes under the memories
-    const sweep = smooth(2.0, 2.6, t);      // chapter 2: the check runs top to bottom
-    const ring = smooth(3.2, 4.2, t);       // connect: kept memories orbit, ready to serve
-    const scanY = lerp(TOP + 0.8, -TOP - 0.8, sweep);
-    scan.position.y = scanY;
-    scanCore.material.opacity = sweep > 0 && sweep < 1 ? 1 : 0;
-    scanGlow.material.uniforms.uO.value = sweep > 0 && sweep < 1 ? 1 : 0;
-
-    // rewrite the anchored lines of stale memories; once the check withdraws the memory, the line is just new code
-    pins.forEach(p => {
-      if (!p.stale) return;
-      const settled = clamp((p.home.y - scanY) / 1.4);
-      p.idx.forEach(i => {
-        const tk = tokens[i];
-        m4.makeScale(lerp(tk.w, tk.w2, stale), 1, 1).setPosition(tk.x, tk.y, 0);
-        bars.setMatrixAt(i, m4);
-        bars.setColorAt(i, col.copy(tk.col).lerp(C.red, stale * 0.85 * (1 - settled)));
-      });
-    });
-    bars.instanceMatrix.needsUpdate = true;
-    bars.instanceColor.needsUpdate = true;
-
-    pins.forEach((p, n) => {
-      const bob = Math.sin(s * (0.6 + p.seed * 0.5) + p.phase) * 0.06;
-      const passed = clamp((p.home.y - scanY) / 1.4); // 0 before the scan reaches it, 1 well after
-      const hit = clamp((p.home.y - scanY) / 0.5);
-      if (p.stale) {
-        const c = col.copy(C.pin).lerp(C.red, stale);
-        p.edge.material.color.copy(c); p.l1.material.color.copy(c);
-        const jit = stale * (1 - hit) * 0.03;
-        const sh = smooth(0, 1, hit);
-        p.g.position.set(p.home.x + Math.sin(s * 40 + n) * jit, p.home.y + bob, p.home.z);
-        p.g.scale.setScalar(Math.max(0.001, 1 - sh));
-        p.link.material.opacity = 0.5 * (1 - sh);
-        p.link.material.color.copy(c);
-        // shards fall away from where the pin was
-        const f = p.frags, a = f.geometry.attributes.position, d = smooth(0, 1, passed) * 1.6;
-        f.userData.vel.forEach((v, i) => a.setXYZ(i, p.home.x + v.x * d, p.home.y + v.y * d - 2.2 * d * d, p.home.z + v.z * d));
-        a.needsUpdate = true;
-        f.material.opacity = hit > 0 && passed < 1 ? 1 - passed : 0;
-        f.visible = f.material.opacity > 0.01;
-      } else {
-        const lock = hit;
-        p.edge.material.color.copy(C.pin).lerp(C.lock, lock);
-        p.l1.material.color.copy(C.pin).lerp(C.lock, lock);
-        p.ring.material.opacity = hit > 0 && passed < 1 ? (1 - passed) * 0.9 : 0;
-        p.ring.scale.setScalar(1 + passed * 1.4);
-        // orbit when ready to serve
-        const kk = keepers.indexOf(p), a = (kk / keepers.length) * Math.PI * 2 + s * 0.18;
-        const rr = 4.1 + (t > 4.5 ? smooth(4.5, 5, t) * 1.6 : 0);
-        tmp.set(Math.cos(a) * rr, Math.sin(a * 2 + p.phase) * 0.5 + (kk - 3) * 0.12, Math.sin(a) * rr);
-        p.g.position.set(lerp(p.home.x, tmp.x, ring), lerp(p.home.y + bob, tmp.y, ring), lerp(p.home.z, tmp.z, ring));
-        p.g.rotation.y = lerp(0, -a + Math.PI / 2, ring);
-        p.link.material.opacity = 0.5 * (1 - ring);
-        p.link.material.color.copy(C.pin).lerp(C.lock, lock);
-      }
-      if (!p.stale) {
-        const pa = p.link.geometry.attributes.position;
-        pa.setXYZ(0, p.g.position.x, p.g.position.y, p.g.position.z); pa.needsUpdate = true;
-      }
-    });
-
-    plate.material.opacity = lerp(0.85, 0.45, ring);
-    dust.rotation.y = s * 0.01 + t * 0.06;
-    dust.position.y = -t * 0.6;
-
-    composer.render();
+  function frameCamera() {
+    const aspect = camera.aspect, tanH = Math.tan(THREE.MathUtils.degToRad(15));
+    const portrait = aspect < 0.85;
+    const close = smooth(4.4, 5, t), story = smooth(0.4, 1, t) * (1 - close);
+    let D = portrait ? 9 : 5.4 - story * 0.7;
+    D += close * (portrait ? 7 : 4.2);
+    const hh = D * tanH, hw = hh * aspect;
+    const tagY = RAIL_Y - 0.55 - HOLE_Y;
+    let cx, cy;
+    if (portrait) { cx = 0; cy = tagY - 0.52 * hh; }
+    else { cx = -0.48 * hw; cy = tagY + 0.05; }
+    cx += close * ((portrait ? 0.7 : 1.3) - cx);
+    cy += close * ((portrait ? 0.1 : -0.1) - cy);
+    camera.position.set(cx + px * 0.08, cy + 0.1 - py * 0.05, D);
+    camera.lookAt(cx, cy, 0);
   }
 
   return {
-    resize,
-    frame,
-    setT(v) { t = v; },
+    resize() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    },
     setPointer(x, y) { px = x; py = y; },
+    setT(next) {
+      t = next;
+      const r = t < 1.5 ? 1 : t < 2.5 ? 2 : t < 3.5 ? 3 : 4;
+      const swap = t > 4.5;
+      if (r !== rows || swap !== swapped) {
+        if (r !== rows && !swap) hero.vel += 0.9;
+        rows = r; swapped = swap;
+        main.draw(swap ? NEW : MAIN, swap ? 2 : rows);
+      }
+      const tear = swap ? 0 : smooth(3.45, 3.95, t);
+      tapeL.rotation.y = -tear * 1.9; tapeR.rotation.y = tear * 1.7;
+      tapeL.position.z = tapeR.position.z = DEPTH / 2 + 0.002 + tear * 0.05;
+      const s = swap ? 0 : smooth(3.8, 4.05, t);
+      stamp.material.opacity = s * 0.92; stamp.scale.setScalar(1.18 - 0.18 * s);
+      rack.forEach(h => { h.pivot.visible = t > 4.5; });
+    },
+    frame(time, still) {
+      const dt = Math.min(0.05, (time - last) / 1000 || 0.016); last = time;
+      // damped pendulum, nudged when the custody record changes
+      hero.vel += (-9 * hero.angle - 1.6 * hero.vel) * dt;
+      hero.angle += hero.vel * dt;
+      const idle = still ? 0 : Math.sin(time / 1700) * 0.025;
+      hero.pivot.rotation.z = hero.angle * 0.12 + idle;
+      hero.pivot.rotation.y = (still ? 0 : px * 0.22) + Math.sin(time / 2300) * (still ? 0 : 0.05);
+      rack.forEach(h => { h.pivot.rotation.z = still ? 0 : Math.sin(time / 1900 + h.phase) * 0.03; h.pivot.rotation.y = still ? 0 : Math.sin(time / 2600 + h.phase) * 0.12; });
+      frameCamera();
+      renderer.render(scene, camera);
+    },
   };
 }
