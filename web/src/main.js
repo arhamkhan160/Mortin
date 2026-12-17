@@ -30,7 +30,8 @@ onScroll();
 let heroTimer = 0;
 const heroLoop = () => { heroTimer = setTimeout(() => { hero?.flicker(true); heroTimer = setTimeout(() => { hero?.flicker(false); heroLoop(); }, 900); }, 5200); };
 if (hero && !reduce) heroLoop();
-addEventListener('pointermove', e => hero?.pointer(e.clientX / innerWidth * 2 - 1), { passive: true });
+// the bulb turns toward a real mouse only: touch would fire a false pointer on every tap
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', e => hero?.pointer(e.clientX / innerWidth * 2 - 1), { passive: true });
 
 // the pause button on each moving bulb (WCAG 2.2.2)
 document.querySelectorAll('[data-bulb-pause]').forEach(btn => btn.addEventListener('click', () => {

@@ -91,7 +91,10 @@ export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
 
   // glow: how bright the bulb should be (0 dark, 1 full, up to 1.4 blazing), set from scroll by the page;
   // level eases toward it so a scroll reads as a dimmer, not a jump
-  let glow = 0.2, level = 0.2, flickering = false, px = 0, visible = true, raf = 0;
+  let glow = 0.2, level = 0.2, flickering = false, px = 0, visible = false, raf = 0;
+  // the turn toward the pointer is a spring (stiffness 60, damping 14: just under critical, a hint of settle),
+  // so it carries velocity and can be interrupted; every rate below is per second, not per frame
+  let rot = -0.35, vel = 0, last = 0, onAt = -1;
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
   io.observe(canvas);
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
@@ -109,8 +112,12 @@ export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
 
   function frame(time) {
     raf = 0;
-    const target = glow * (flickering && !paused ? flicker(time) : 1);
-    level += (target - level) * (flickering ? 0.6 : 0.12);
+    const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60; last = time;
+    // switch-on: the first time the bulb is on screen it stutters on once (650 ms), then holds
+    if (onAt < 0) onAt = time;
+    const switching = !paused && time - onAt < 650;
+    const target = glow * (switching ? (flicker(time * 1.7) > 0.5 ? 1 : 0.12) : flickering && !paused ? flicker(time) : 1);
+    level += (target - level) * (1 - Math.exp(-dt * (switching || flickering ? 40 : 7)));
     const hum = paused ? 1 : 1 + Math.sin(time / 260) * 0.03;
     b.hot.emissiveIntensity = 0.03 + level * 2.6 * hum;
     b.hot.color.setHex(level < 0.05 ? 0x1a1714 : 0x2a2116);
@@ -118,10 +125,13 @@ export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
     renderer.toneMappingExposure = 0.85 + level * 0.35;
     glowEl.style.setProperty('--glow', level.toFixed(3));
     b.glass.material.opacity = 0.4 + Math.min(level, 1.2) * 0.18;
-    b.g.rotation.y = paused ? -0.35 : -0.35 + Math.sin(time / 3800) * 0.25 + px * 0.35;
+    const aim = paused ? -0.35 : -0.35 + Math.sin(time / 3800) * 0.25 + px * 0.35;
+    vel += ((aim - rot) * 60 - vel * 14) * dt; rot += vel * dt;
+    b.g.rotation.y = rot;
     renderer.render(scene, camera);
-    // keep drawing while easing, flickering or idling; a paused bulb draws only until it settles
-    if (!paused || Math.abs(target - level) > 0.004) wake();
+    // keep drawing while easing, flickering or idling; a paused bulb draws only until glow and turn settle
+    if (!paused || Math.abs(target - level) > 0.004 || Math.abs(aim - rot) > 0.002) wake();
+    else last = 0;
   }
   wake();
 
