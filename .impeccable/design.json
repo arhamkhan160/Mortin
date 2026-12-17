@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T08:59:57+00:00",
+  "title": "Design System: Mortin",
+  "extensions": {
+    "colorMeta": {
+      "floor": {
+        "role": "neutral",
+        "displayName": "Evidence Floor",
+        "canonical": "#0b0d10",
+        "tonalRamp": [
+          "#030405",
+          "#060608",
+          "#08090b",
+          "#0b0d10",
+          "#545658",
+          "#949596",
+          "#c4c5c6",
+          "#e7e7e7"
+        ]
+      },
+      "floor-raised": {
+        "role": "neutral",
+        "displayName": "Raised Floor",
+        "canonical": "#14171c",
+        "tonalRamp": [
+          "#060708",
+          "#0a0c0e",
+          "#0e1014",
+          "#14171c",
+          "#5b5d60",
+          "#98999b",
+          "#c7c7c9",
+          "#e7e8e8"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Floor Rule",
+        "canonical": "#262b33",
+        "tonalRamp": [
+          "#0b0d0f",
+          "#13161a",
+          "#1b1e24",
+          "#262b33",
+          "#676b70",
+          "#a0a2a5",
+          "#cbccce",
+          "#e9eaeb"
+        ]
+      },
+      "rule-dark-strong": {
+        "role": "neutral",
+        "displayName": "Strong Floor Rule",
+        "canonical": "#3a414d",
+        "tonalRamp": [
+          "#111417",
+          "#1d2026",
+          "#292e36",
+          "#3a414d",
+          "#757a82",
+          "#a8abb1",
+          "#d0d1d4",
+          "#ebeced"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#e9ecf1",
+        "tonalRamp": [
+          "#464748",
+          "#747678",
+          "#a3a5a9",
+          "#e9ecf1",
+          "#f0f2f5",
+          "#f5f7f9",
+          "#fafafc",
+          "#fdfdfe"
+        ]
+      },
+      "chalk-body": {
+        "role": "neutral",
+        "displayName": "Chalk Body",
+        "canonical": "#c9cfd9",
+        "tonalRamp": [
+          "#3c3e41",
+          "#64686c",
+          "#8d9198",
+          "#c9cfd9",
+          "#d9dde4",
+          "#e7eaee",
+          "#f2f3f6",
+          "#fafafb"
+        ]
+      },
+      "chalk-muted": {
+        "role": "neutral",
+        "displayName": "Chalk Muted",
+        "canonical": "#9aa3b2",
+        "tonalRamp": [
+          "#2e3135",
+          "#4d5259",
+          "#6c727d",
+          "#9aa3b2",
+          "#b8bfc9",
+          "#d3d7dd",
+          "#e7e9ed",
+          "#f5f6f7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Log Paper",
+        "canonical": "#f5f6f7",
+        "tonalRamp": [
+          "#4a4a4a",
+          "#7a7b7c",
+          "#acacad",
+          "#f5f6f7",
+          "#f8f9f9",
+          "#fbfbfb",
+          "#fdfdfd",
+          "#fefefe"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0b0d10",
+        "tonalRamp": [
+          "#030405",
+          "#060608",
+          "#08090b",
+          "#0b0d10",
+          "#545658",
+          "#949596",
+          "#c4c5c6",
+          "#e7e7e7"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#4a5160",
+        "tonalRamp": [
+          "#16181d",
+          "#252830",
+          "#343943",
+          "#4a5160",
+          "#808590",
+          "#afb2b9",
+          "#d4d5d9",
+          "#edeeef"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#d5d9e0",
+        "tonalRamp": [
+          "#404143",
+          "#6a6c70",
+          "#95989d",
+          "#d5d9e0",
+          "#e2e4e9",
+          "#edeef1",
+          "#f5f6f8",
+          "#fbfbfc"
+        ]
+      },
+      "tape": {
+        "role": "primary",
+        "displayName": "Evidence Tape Yellow",
+        "canonical": "#ffd400",
+        "tonalRamp": [
+          "#4c4000",
+          "#806a00",
+          "#b29400",
+          "#ffd400",
+          "#ffe14d",
+          "#ffec8f",
+          "#fff5c2",
+          "#fffbe5"
+        ]
+      },
+      "tape-hi": {
+        "role": "primary",
+        "displayName": "Tape Highlight",
+        "canonical": "#ffe14d",
+        "tonalRamp": [
+          "#4c4417",
+          "#807026",
+          "#b29e36",
+          "#ffe14d",
+          "#ffea82",
+          "#fff2b1",
+          "#fff8d4",
+          "#fffced"
+        ]
+      },
+      "tape-ink": {
+        "role": "primary",
+        "displayName": "Tape Amber Ink",
+        "canonical": "#6b5000",
+        "tonalRamp": [
+          "#201800",
+          "#362800",
+          "#4b3800",
+          "#6b5000",
+          "#97844d",
+          "#beb28f",
+          "#dbd5c2",
+          "#f0ede5"
+        ]
+      },
+      "void": {
+        "role": "secondary",
+        "displayName": "Void Red",
+        "canonical": "#d3263b",
+        "tonalRamp": [
+          "#3f0b12",
+          "#6a131e",
+          "#941b29",
+          "#d3263b",
+          "#e06776",
+          "#eca0a9",
+          "#f4cbd0",
+          "#fbe9eb"
+        ]
+      },
+      "void-on-floor": {
+        "role": "secondary",
+        "displayName": "Void Red on Floor",
+        "canonical": "#ff6b7c",
+        "tonalRamp": [
+          "#4c2025",
+          "#80363e",
+          "#b24b57",
+          "#ff6b7c",
+          "#ff97a3",
+          "#ffbec5",
+          "#ffdbe0",
+          "#fff0f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero h1 only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Custody entry and sub-section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 46-70ch."
+      },
+      "label": {
+        "displayName": "Stencil Label",
+        "purpose": "Table heads, tabs, mobile ledger labels."
+      },
+      "stamp": {
+        "displayName": "Stencil Stamp",
+        "purpose": "Custody stamps, signatures, F-numbers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Commands and terminal bodies."
+      },
+      "data": {
+        "displayName": "Log Data",
+        "purpose": "Timestamps, meter values, copy feedback."
+      }
+    },
+    "shadows": [
+      {
+        "name": "inset-stroke",
+        "value": "inset 0 0 0 1px #0b0d10",
+        "purpose": "Outline for Mortin's meter bar and case marker; not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All entrances, underline draw, meter fill, button press."
+      },
+      {
+        "name": "enter",
+        "value": "opacity 700ms, translateY(16px) 900ms, 80ms stagger",
+        "purpose": "First-viewport entrance."
+      },
+      {
+        "name": "meter-fill",
+        "value": "scaleX 1100ms, 90ms stagger",
+        "purpose": "Ledger meters on scroll-in."
+      },
+      {
+        "name": "bar-swap",
+        "value": "240ms",
+        "purpose": "Top bar floor/paper crossfade."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) 120ms",
+        "purpose": "Button active state."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "single-column",
+        "value": "1023px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "480px"
+      },
+      {
+        "name": "portrait-scene",
+        "value": "max-aspect-ratio 17/20"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one button: tape yellow, black ink, near-square.",
+      "html": "<button class=\"ds-btn\">Copy command</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--tape,#ffd400);color:var(--ink,#0b0d10);font:700 15px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms,transform 120ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:hover{background:var(--tape-hi,#ffe14d)}.ds-btn:active{transform:scale(0.97)}.ds-btn:focus-visible{outline:2px solid var(--tape-hi,#ffe14d);outline-offset:3px}"
+    },
+    {
+      "name": "Large Button",
+      "kind": "button",
+      "refersTo": "button-lg",
+      "description": "Closing call to action.",
+      "html": "<button class=\"ds-btn-lg\">Install Mortin</button>",
+      "css": ".ds-btn-lg{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:0;border-radius:4px;background:#ffd400;color:#0b0d10;font:700 17px/1 \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:background 160ms}.ds-btn-lg:hover{background:#ffe14d}.ds-btn-lg:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}"
+    },
+    {
+      "name": "Command Field",
+      "kind": "input",
+      "refersTo": "command-field",
+      "description": "Copyable install command with docked primary button.",
+      "html": "<div class=\"ds-cmd\"><code>npx mortin setup</code><button class=\"ds-cmd-btn\">Copy command</button></div>",
+      "css": ".ds-cmd{display:flex;align-items:center;gap:8px;max-width:520px;padding:6px 6px 6px 18px;border:1px solid #3a414d;border-radius:6px;background:#0b0d10}.ds-cmd code{flex:1;font:400 15px/1.6 \"Martian Mono\",ui-monospace,monospace;color:#e9ecf1}.ds-cmd code::before{content:\"$ \";color:#9aa3b2}.ds-cmd-btn{min-height:48px;padding:0 20px;border:0;border-radius:4px;background:#ffd400;color:#0b0d10;font:700 15px/1 \"Archivo\",sans-serif;cursor:pointer}.ds-cmd-btn:hover{background:#ffe14d}.ds-cmd-btn:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "description": "Fixed bar: logo, text links with drawn underline, small primary button.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-mark\" href=\"#\"><svg viewBox=\"0 0 28 28\" width=\"24\" height=\"24\"><rect width=\"28\" height=\"28\" rx=\"5\" fill=\"#ffd400\"/><path fill=\"#0b0d10\" d=\"M16.5 3 6 16h7l-2.5 9L22 11.5h-7.2z\"/></svg>mortin</a><nav><a href=\"#\">How it works</a><a href=\"#\">Benchmark</a><a href=\"#\">Docs</a></nav></header>",
+      "css": ".ds-bar{display:flex;align-items:center;gap:32px;min-height:64px;padding:0 24px;background:rgba(11,13,16,0.94);border-bottom:1px solid #262b33;color:#e9ecf1;font:400 15px/1.6 \"Archivo\",sans-serif}.ds-mark{display:inline-flex;align-items:center;gap:10px;margin-right:auto;font-weight:700;font-size:19px;letter-spacing:-0.02em;color:inherit;text-decoration:none}.ds-bar nav{display:flex;gap:28px}.ds-bar nav a{color:inherit;text-decoration:none;padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size 260ms cubic-bezier(0.16,1,0.3,1)}.ds-bar nav a:hover,.ds-bar nav a:focus-visible{background-size:100% 1px;outline:none}"
+    },
+    {
+      "name": "Custody Log Entry",
+      "kind": "custom",
+      "refersTo": "custody-stamp",
+      "description": "Ruled custody row: mono time, stencil stamp, title, signature.",
+      "html": "<div class=\"ds-entry\"><p class=\"ds-when\"><time>16:05</time><span class=\"ds-stamp ds-void\">Withheld</span></p><div><h3>The code changed, so the memory is held back.</h3><p class=\"ds-sig\">Signed <span>mortin</span></p></div></div>",
+      "css": ".ds-entry{max-width:560px;display:grid;grid-template-columns:92px 1fr;column-gap:24px;padding:22px 0;background:#0b0d10;color:#e9ecf1;border-top:1px solid #9aa3b2;border-bottom:1px solid #262b33;font-family:\"Archivo\",sans-serif}.ds-when{display:grid;gap:10px;align-content:start;margin:0;font:400 13px/1 \"Martian Mono\",monospace;color:#9aa3b2}.ds-stamp{font:800 22px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#ffe14d}.ds-void{color:#ff6b7c}.ds-entry h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-0.02em}.ds-sig{margin:18px 0 0;padding-top:8px;border-top:1px dashed #262b33;font:400 12px/1.4 \"Martian Mono\",monospace;color:#9aa3b2}.ds-sig span{margin-left:6px;font:800 17px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#e9ecf1}"
+    },
+    {
+      "name": "Ledger Row with Meter",
+      "kind": "card",
+      "description": "Case-file table on paper: stencil head over 2px ink rule, flat meters.",
+      "html": "<table class=\"ds-ledger\"><thead><tr><th>Tool</th><th>False memories served</th></tr></thead><tbody><tr><td><span class=\"ds-us\">Mortin</span></td><td><div class=\"ds-meter\"><i style=\"--v:0.02\"></i><b>0 of 300</b></div></td></tr><tr><td>Plain notes</td><td><div class=\"ds-meter\"><i style=\"--v:0.6;--c:#d3263b\"></i><b>12.0%</b></div></td></tr></tbody></table>",
+      "css": ".ds-ledger{width:100%;border-collapse:collapse;background:#f5f6f7;color:#0b0d10;font:400 16px/1.6 \"Archivo\",sans-serif}.ds-ledger th{text-align:left;font:800 15px/1.2 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#4a5160;padding:0 16px 12px 0;border-bottom:2px solid #0b0d10}.ds-ledger td{padding:16px 16px 16px 0;border-bottom:1px solid #d5d9e0}.ds-us{display:inline-block;padding:4px 10px 3px;background:#ffd400;border-radius:2px;transform:rotate(-1.5deg);font-weight:600}.ds-meter{display:grid;grid-template-columns:1fr 7.5em;align-items:center;gap:14px}.ds-meter i{display:block;height:10px;background:#d5d9e0;border-radius:1px;position:relative;overflow:hidden}.ds-meter i::after{content:\"\";position:absolute;inset:0;background:var(--c,#0b0d10);transform-origin:left;transform:scaleX(var(--v))}.ds-meter b{font:500 14px/1.3 \"Martian Mono\",monospace;font-variant-numeric:tabular-nums;text-align:right}"
+    },
+    {
+      "name": "Terminal Tabs",
+      "kind": "chip",
+      "refersTo": "terminal-tab-selected",
+      "description": "Stencil tabs; selected tab is tape.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Run</button><button role=\"tab\" aria-selected=\"false\">Config</button></div>",
+      "css": ".ds-tabs{display:flex;gap:2px;padding:6px;background:#0b0d10;border-radius:6px}.ds-tabs button{min-height:44px;padding:0 14px;border:0;border-radius:3px;background:none;color:#9aa3b2;font:800 15px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:color 160ms,background 160ms}.ds-tabs button:hover{color:#e9ecf1}.ds-tabs button:focus-visible{outline:2px solid #ffe14d;outline-offset:3px}.ds-tabs button[aria-selected=true]{background:#ffd400;color:#0b0d10}"
+    },
+    {
+      "name": "Tape Band",
+      "kind": "custom",
+      "description": "Rotated evidence tape strip between paper sections.",
+      "html": "<div class=\"ds-tape\"><span>Sealed to code · Mortin · Do not serve if broken · Sealed to code · Mortin</span></div>",
+      "css": ".ds-tape{background:#f5f6f7;overflow:hidden;padding:12px 0}.ds-tape span{display:block;width:max-content;margin-left:-2%;padding:10px 0 8px;background:#ffd400;color:#0b0d10;transform:rotate(-1.2deg);font:700 18px/1 \"Big Shoulders Stencil Display\",sans-serif;letter-spacing:0.14em;text-transform:uppercase;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Evidence Room",
+    "overview": "**Creative North Star: \"The Evidence Room\"**\n\nEvery memory is an exhibit. The site is a black evidence-room floor (the live Three.js scene behind all content) on which white write-on exhibit tags hang from a rail on string, sealed with yellow evidence tape across a code excerpt. When the code changes, the tape tears, a dark amber VOID residue shows on the tag, and a void red WITHHELD stamp lands over the code. Everything else is the paperwork of that room: ruled custody logs with times and signatures, a case-file ledger on white log paper, footnoted findings signed by the examiner.\n\nDensity is calm and procedural. Dark floor sections carry the narrative (hero, custody log, close); bright paper sections carry the proof (benchmark, install). The system is flat: depth belongs to the 3D scene alone, and the HTML layer is ink, rules and tape. Type does three distinct jobs and never swaps them: a tight grotesk for statements, stencil caps for labels and stamps, mono only for code and log data.",
+    "keyCharacteristics": [
+      "Black and yellow: black floor and white paper alternate; yellow tape is the only accent that acts. No blue anywhere.",
+      "Red means one thing: a broken seal or a false memory.",
+      "Ruled rows (hairline borders, a 2px ink head rule) instead of cards.",
+      "Stencil caps for every label, stamp, exhibit number and table head.",
+      "No glow, no glass, no colour gradients, no elevation shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Tape Carries Black Ink Rule",
+        "body": "Yellow is a surface for black text. Text that needs to read as yellow on paper uses tape amber ink; yellow on the floor is reserved for stamps and focus.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Broken Rule",
+        "body": "Void red marks a withheld or false memory, and nothing else. It never decorates and never marks Mortin's own results.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black And Yellow Rule",
+        "body": "The brand is a black thunderbolt on yellow. Accents are tape yellow or its amber ink; blue is not part of the palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Voices Rule",
+        "body": "Grotesk states, stencil labels, mono records. Mono never sets a label or a heading; stencil never sets running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Display Rule",
+        "body": "Headings sit at 700 with negative tracking (-0.02em to -0.04em) and balanced wrapping; they are short and claim-shaped.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paperwork Rule",
+        "body": "Paper, ink and tape lie flat. Anything that floats is in the 3D scene.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put black ink on tape yellow, and use tape amber ink (#6b5000) when the yellow voice must sit as text on paper.",
+      "**Do** separate content with ruled lines: 1px hairlines for rows, a 2px ink rule over table heads and findings.",
+      "**Do** set labels, stamps, exhibit numbers and table heads in Big Shoulders Stencil Display, 800, uppercase, 0.06em.",
+      "**Do** keep Martian Mono for commands, timestamps, signatures' \"Signed\" prefix and numeric data, with tabular numerals for figures.",
+      "**Do** alternate black floor sections for narrative and white paper sections for proof.",
+      "**Do** let the 3D scene be the only source of depth and imagery; textures are drawn live on canvas."
+    ],
+    "donts": [
+      "**Don't** use void red for anything except a withheld or false memory.",
+      "**Don't** introduce blue or any second accent hue; the palette is black, white and yellow, with red reserved.",
+      "**Don't** add glow, glass, backdrop blur or colour gradients.",
+      "**Don't** give HTML surfaces drop shadows or floating cards; use rules and flat panels.",
+      "**Don't** set labels or headings in mono, or running text in stencil.",
+      "**Don't** round past 6px or use pill shapes.",
+      "**Don't** add a second button style; secondary actions are underlined links."
+    ]
+  }
+}
