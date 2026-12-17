@@ -4,45 +4,49 @@ import { wireCopy } from './copy.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function mount(sel, opts) {
-  const canvas = document.querySelector(sel);
-  try { return mountBulb(canvas, { still: reduce, ...opts }); }
-  catch (err) { canvas.closest('[data-scene]')?.classList.add('is-still'); console.warn('WebGL unavailable', err); return null; }
+// one bulb behind the whole page. Scroll is its only input: it glows brighter the further down you are, and it
+// moves to a new place for each section, clear of that section's text
+let bulb = null;
+const world = document.querySelector('.world');
+try { bulb = mountBulb(world.querySelector('canvas')); }
+catch (err) { world.classList.add('is-still'); console.warn('WebGL unavailable', err); }
+
+// where the bulb stands while each section holds the screen (x, y: -1..1 of the screen; s: size)
+const spots = {
+  top: { x: 0.45, y: -0.12, s: 0.85 },
+  session: { x: 0.62, y: 0.05, s: 1.25 },
+  how: { x: 0.5, y: -0.02, s: 1.1 },
+  benchmark: { x: 0.62, y: 0.1, s: 1.35 },
+  install: { x: 0.6, y: -0.05, s: 1.1 },
+  faq: { x: -0.55, y: 0, s: 1.15 },
+  contact: { x: 0, y: 0.1, s: 1.6 },
+};
+const scenes = [document.querySelector('.hero'), ...document.querySelectorAll('main > section:not(.hero)'), document.getElementById('contact')];
+const ids = ['top', ...scenes.slice(1).map(el => el.id)];
+const ease = t => t * t * (3 - 2 * t);
+const mix = (a, b, t) => a + (b - a) * t;
+function place() {
+  if (!bulb) return;
+  const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
+  // the section the screen is in, and how far the next one has come up
+  let i = 0;
+  while (i < scenes.length - 1 && scenes[i + 1].getBoundingClientRect().top <= innerHeight) i++;
+  const next = scenes[i + 1], t = next ? ease(Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / innerHeight))) : 0;
+  const a = spots[ids[i]], b = next ? spots[ids[i + 1]] : a;
+  const narrow = innerWidth < 768;
+  const at = {
+    glow: 0.25 + 1.25 * p,
+    x: mix(a.x, b.x, t) * (narrow ? 0.15 : 1), y: mix(a.y, b.y, t) + (narrow ? 0.12 : 0),
+    s: mix(a.s, b.s, t) * (narrow ? 0.9 : 1),
+    turn: reduce ? 0 : p * Math.PI * 2,
+  };
+  // reduced motion: the bulb still brightens with scroll but stays where it is
+  if (reduce) { at.x = narrow ? 0 : 0.5; at.y = 0; at.s = 1.1; }
+  bulb.set(at);
 }
-
-// the bulb glows brighter the further down the page you are: dim at the top of the hero, brighter as it
-// leaves, then past full (blazing) by the end of the checks section, where the second bulb stays in view
-const hero = mount('[data-bulb="hero"]');
-const how = mount('[data-bulb="how"]', { scale: 0.92 });
-const heroSec = document.querySelector('.hero'), howSec = document.getElementById('how');
-const clamp = v => Math.min(1, Math.max(0, v));
-function onScroll() {
-  const vh = innerHeight;
-  hero?.glow(0.3 + 0.5 * clamp(scrollY / (heroSec.offsetHeight * 0.8)));
-  const r = howSec.getBoundingClientRect();
-  how?.glow(0.8 + 0.6 * clamp((vh * 0.5 - r.top) / (r.height - vh * 0.5)));
-}
-addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
-onScroll();
-
-// a bad contact: the hero bulb flickers for a moment every few seconds
-let heroTimer = 0;
-const heroLoop = () => { heroTimer = setTimeout(() => { hero?.flicker(true); heroTimer = setTimeout(() => { hero?.flicker(false); heroLoop(); }, 900); }, 5200); };
-if (hero && !reduce) heroLoop();
-// the bulb turns toward a real mouse only: touch would fire a false pointer on every tap
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) addEventListener('pointermove', e => hero?.pointer(e.clientX / innerWidth * 2 - 1), { passive: true });
-
-// the pause button on each moving bulb (WCAG 2.2.2)
-document.querySelectorAll('[data-bulb-pause]').forEach(btn => btn.addEventListener('click', () => {
-  const on = btn.getAttribute('aria-pressed') !== 'true';
-  btn.setAttribute('aria-pressed', on);
-  btn.classList.toggle('is-paused', on);
-  btn.setAttribute('aria-label', on ? 'Play the bulb' : 'Pause the bulb');
-  const bulb = btn.dataset.bulbPause === 'hero' ? hero : how;
-  bulb?.pause(on);
-  if (bulb === hero) { clearTimeout(heroTimer); hero.flicker(false); if (!on) heroLoop(); }
-}));
+addEventListener('scroll', place, { passive: true });
+addEventListener('resize', place);
+place();
 
 renderBenchmark(document.getElementById('benchmark'));
 wireCopy();

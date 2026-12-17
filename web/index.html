@@ -45,17 +45,14 @@
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="/kit/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="/kit/moments/moments.js">
-<link rel="modulepreload" href="/kit/moments/lib.js">
-<link rel="modulepreload" href="/kit/moments/iris-opens/moment.js">
 </head>
 <body>
 <!-- type: software
      deal: hero product (the Mortin bulb, live 3D, on the stage), nav nav-centre, close close-type, footer footer-dark,
            rhythm dark-band (the benchmark on the inverse ground), buttons arrow, mark: the client's bolt logo
      palette: the client's own (logo yellow on black, burning orange as the bulb's light), start.mjs brand; type schibsted
-     moments: iris-opens on #benchmark
-     scene: the bulb in the hero and in #how (sticky inside its own two-screen section) -->
+     moments: the scroll transitions between sections (page.css), at the client's ask
+     scene: one bulb fixed behind the whole page, moved and brightened by scroll -->
 
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
@@ -77,6 +74,8 @@
   </div>
 </header>
 
+<div class="world" data-scene aria-hidden="true"><canvas class="bulb"></canvas></div>
+
 <main id="top">
   <section class="hero hero--product" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text hero__in">
@@ -87,11 +86,7 @@
         </div>
         <div class="btn-row"><a class="btn btn--primary" href="#install">Get Mortin<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#benchmark">See the benchmark</a></div>
       </div>
-      <div class="hero__stage">
-        <div class="frame bulb-frame" data-product="" data-scene role="img" aria-label="A glass light bulb whose filament is the Mortin lightning bolt, glowing yellow">
-          <canvas class="bulb" data-bulb="hero"></canvas>
-          <button class="loop-pause" type="button" data-bulb-pause="hero" aria-pressed="false" aria-label="Pause the bulb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg></button>
-        </div>
+      <div class="hero__stage" aria-hidden="true">
       </div>
     </div></div>
   </section>
@@ -189,17 +184,11 @@
             </li>
           </ol>
         </div>
-        <div class="span-6 start-7 how__stage">
-          <div class="how__pin" data-scene>
-            <canvas class="bulb" data-bulb="how" role="img" aria-label="The Mortin bulb, glowing brighter as the page scrolls"></canvas>
-            <button class="loop-pause" type="button" data-bulb-pause="how" aria-pressed="false" aria-label="Pause the bulb"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg></button>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="section ground-inverse bench g2" id="benchmark" style="--hm: 1" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="bench-h">
+  <section class="section bench g2" id="benchmark" style="--hm: 1" aria-labelledby="bench-h">
     <div class="wrap">
       <div class="group">
       <div class="section-head">
@@ -299,7 +288,7 @@ wrote 5 file(s). Start a new agent session to load Mortin.</code></pre>
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--dark" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">

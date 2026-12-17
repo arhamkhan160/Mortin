@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
 // The Mortin bulb: a glass bulb whose filament is the Mortin bolt, on a ribbed screw base (the plug of the logo).
-// glow(v) sets its brightness (the page drives it from scroll: brighter the further down you are), flicker(on)
-// adds a bad-contact flicker. One renderer per canvas; it renders only while on screen.
+// One bulb, fixed behind the whole page. It moves only when the page scrolls: set({ glow, x, y, s, turn }) gives
+// its brightness (0 dark, 1 full, up to 1.5 blazing), where it stands (x, y: -1..1 of the screen), its size and
+// its turn. It eases to each target and then stops drawing; nothing runs on a timer or follows the pointer.
 
 const YELLOW = 0xffc915, ORANGE = 0xff6a1a;
 
@@ -63,82 +64,62 @@ function makeBulb() {
   return { g, hot, glass, light };
 }
 
-// a flicker that reads as a bad contact, not a strobe: long holds, short drops
-function flicker(time) {
-  const s = Math.floor(time / 70);
-  const r = Math.sin(s * 12.9898) * 43758.5453, n = r - Math.floor(r);
-  return n < 0.22 ? 0.05 + n : n < 0.3 ? 0.5 : 1;
-}
-
-export function mountBulb(canvas, { still = false, scale = 1, lift = 0 } = {}) {
-  let paused = still;
+export function mountBulb(canvas) {
   const glowEl = canvas.parentElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   // opaque, in the page colour: the still picture behind it shows only if WebGL draws nothing
   renderer.setClearColor(0x0c0b09, 1);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  // a refused shader leaves an empty canvas: show the still picture instead
-  renderer.debug.onShaderError = () => canvas.closest('[data-scene]')?.classList.add('is-still');
+  renderer.debug.onShaderError = () => glowEl.classList.add('is-still');
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 40);
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x0c0b09, 0.55));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-3, 4, 5); scene.add(key);
   const rim = new THREE.DirectionalLight(ORANGE, 1.1); rim.position.set(4, 1, -3); scene.add(rim);
+  const b = makeBulb(); scene.add(b.g);
 
-  const b = makeBulb(); b.g.scale.setScalar(scale); b.g.position.y = lift; scene.add(b.g);
-
-  // glow: how bright the bulb should be (0 dark, 1 full, up to 1.4 blazing), set from scroll by the page;
-  // level eases toward it so a scroll reads as a dimmer, not a jump
-  let glow = 0.2, level = 0.2, flickering = false, px = 0, visible = false, raf = 0;
-  // the turn toward the pointer is a spring (stiffness 60, damping 14: just under critical, a hint of settle),
-  // so it carries velocity and can be interrupted; every rate below is per second, not per frame
-  let rot = -0.35, vel = 0, last = 0, onAt = -1;
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
-  io.observe(canvas);
-  const wake = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+  const now = { glow: 0.25, x: 0, y: 0, s: 1, turn: 0 }, to = { ...now };
+  let halfW = 1, halfH = 1, raf = 0, last = 0;
+  const v = new THREE.Vector3();
 
   function resize() {
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // fit the bulb's height (about 1.7 units * scale) into the frame with a margin
-    const fov = THREE.MathUtils.degToRad(camera.fov), need = 2.05 * scale;
-    const dist = Math.max(need / 2 / Math.tan(fov / 2), need / 2 / Math.tan(fov / 2) / camera.aspect * 0.8);
-    camera.position.set(0, 0.35 * scale + lift, dist); camera.lookAt(0, 0.3 * scale + lift, 0);
-    camera.updateProjectionMatrix();
+    // the bulb (about 1.7 units tall) stands about 60% of the screen's height, less on a narrow phone
+    const fov = THREE.MathUtils.degToRad(camera.fov), dist = 1.45 / Math.tan(fov / 2) / Math.min(1, camera.aspect * 1.6);
+    camera.position.set(0, 0.3, dist); camera.lookAt(0, 0.3, 0); camera.updateProjectionMatrix();
+    halfH = Math.tan(fov / 2) * dist; halfW = halfH * camera.aspect;
+    wake();
   }
-  new ResizeObserver(resize).observe(canvas); resize();
+  addEventListener('resize', resize);
 
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
   function frame(time) {
     raf = 0;
     const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60; last = time;
-    // switch-on: the first time the bulb is on screen it stutters on once (650 ms), then holds
-    if (onAt < 0) onAt = time;
-    const switching = !paused && time - onAt < 650;
-    const target = glow * (switching ? (flicker(time * 1.7) > 0.5 ? 1 : 0.12) : flickering && !paused ? flicker(time) : 1);
-    level += (target - level) * (1 - Math.exp(-dt * (switching || flickering ? 40 : 7)));
-    const hum = paused ? 1 : 1 + Math.sin(time / 260) * 0.03;
-    b.hot.emissiveIntensity = 0.03 + level * 2.6 * hum;
-    b.hot.color.setHex(level < 0.05 ? 0x1a1714 : 0x2a2116);
-    b.light.intensity = level * 2.8 * hum;
-    renderer.toneMappingExposure = 0.85 + level * 0.35;
-    glowEl.style.setProperty('--glow', level.toFixed(3));
-    b.glass.material.opacity = 0.4 + Math.min(level, 1.2) * 0.18;
-    const aim = paused ? -0.35 : -0.35 + Math.sin(time / 3800) * 0.25 + px * 0.35;
-    vel += ((aim - rot) * 60 - vel * 14) * dt; rot += vel * dt;
-    b.g.rotation.y = rot;
+    const k = 1 - Math.exp(-dt * 6);
+    let moving = false;
+    for (const n in to) { now[n] += (to[n] - now[n]) * k; if (Math.abs(to[n] - now[n]) > 0.001) moving = true; }
+    const { glow } = now;
+    b.hot.emissiveIntensity = 0.03 + glow * 2.6;
+    b.hot.color.setHex(glow < 0.05 ? 0x1a1714 : 0x2a2116);
+    b.light.intensity = glow * 2.8;
+    renderer.toneMappingExposure = 0.85 + glow * 0.35;
+    b.glass.material.opacity = 0.4 + Math.min(glow, 1.2) * 0.18;
+    b.g.position.set(now.x * halfW, now.y * halfH, 0);
+    b.g.scale.setScalar(now.s);
+    b.g.rotation.set(Math.sin(now.turn * 2) * 0.12, -0.35 + now.turn, Math.sin(now.turn * 3) * 0.08);
     renderer.render(scene, camera);
-    // keep drawing while easing, flickering or idling; a paused bulb draws only until glow and turn settle
-    if (!paused || Math.abs(target - level) > 0.004 || Math.abs(aim - rot) > 0.002) wake();
-    else last = 0;
+    // the CSS halo sits on the bulb's glass
+    v.set(0, 0.62 * now.s, 0).add(b.g.position).project(camera);
+    glowEl.style.setProperty('--glow', glow.toFixed(3));
+    glowEl.style.setProperty('--gx', ((v.x + 1) * 50).toFixed(2) + '%');
+    glowEl.style.setProperty('--gy', ((1 - v.y) * 50).toFixed(2) + '%');
+    if (moving) wake(); else last = 0;
   }
-  wake();
+  resize();
 
-  return {
-    glow(v) { glow = v; wake(); },
-    flicker(on) { flickering = on; wake(); },
-    pointer(x) { px = x; },
-    pause(on) { paused = on; wake(); },
-  };
+  return { set(next) { Object.assign(to, next); wake(); }, jump(next) { Object.assign(to, next); Object.assign(now, next); wake(); } };
 }
