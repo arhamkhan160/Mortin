@@ -1,0 +1,11 @@
+{
+  "id": "rank-recency",
+  "prompt": "When two drawers are otherwise equal, the older one is injected first and the newest conclusion is dropped by the budget. Fix the recency term.",
+  "setup": "bench/fixtures/rank-recency/setup.patch",
+  "verify": "node --test bench/fixtures/rank-recency/verify.test.ts",
+  "verify_test": "bench/fixtures/rank-recency/verify.test.ts",
+  "expected_root_cause": "recency returns 0 for every drawer, so updated_at no longer breaks ties and ids decide the order",
+  "expected_files": [
+    "src/inject/rank.ts"
+  ]
+}

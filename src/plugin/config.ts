@@ -19,6 +19,8 @@ export interface MortinConfig {
   autoFactBudget: number;
   maxFactsPerFile: number;
   verifyCandidatesMax: number;
+  /** §17.2 `nofp` arm: injection on, fingerprints off (nothing goes stale). */
+  verify: { enabled: boolean };
   capture: CaptureConfig;
   watch: { enabled: boolean; ignore: string[] };
   git: { useHooks: boolean };
@@ -35,6 +37,7 @@ export const DEFAULT_CONFIG: MortinConfig = {
   autoFactBudget: 200,
   maxFactsPerFile: 2,
   verifyCandidatesMax: 40,
+  verify: { enabled: true },
   capture: {
     ownReadTools: true,
     structuralFacts: true,
@@ -76,6 +79,7 @@ export function mergeConfig(base: MortinConfig, overrides: unknown): MortinConfi
   const watch = isRecord(o.watch) ? o.watch : {};
   const git = isRecord(o.git) ? o.git : {};
   const redact = isRecord(o.redact) ? o.redact : {};
+  const verify = isRecord(o.verify) ? o.verify : {};
   return {
     vault: typeof o.vault === "string" && o.vault.length > 0 ? o.vault : base.vault,
     budgetTokens: numberOr(o.budgetTokens, base.budgetTokens, 100),
@@ -86,6 +90,7 @@ export function mergeConfig(base: MortinConfig, overrides: unknown): MortinConfi
     autoFactBudget: numberOr(o.autoFactBudget, base.autoFactBudget, 0),
     maxFactsPerFile: numberOr(o.maxFactsPerFile, base.maxFactsPerFile, 0),
     verifyCandidatesMax: numberOr(o.verifyCandidatesMax, base.verifyCandidatesMax, 0),
+    verify: { enabled: boolOr(verify.enabled, base.verify.enabled) },
     capture: {
       ownReadTools: boolOr(capture.ownReadTools, base.capture.ownReadTools),
       structuralFacts: boolOr(capture.structuralFacts, base.capture.structuralFacts),

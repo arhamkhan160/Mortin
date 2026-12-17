@@ -1,0 +1,13 @@
+diff --git a/src/capture/structural.ts b/src/capture/structural.ts
+index 7bccc0c..26b9591 100644
+--- a/src/capture/structural.ts
++++ b/src/capture/structural.ts
+@@ -25,7 +25,7 @@ export interface ExtractInput {
+  * `maxFacts` facts per file, deduplicated by (file, symbol).
+  */
+ export function extractStructuralFacts(input: ExtractInput): StructuralFact[] {
+-  const max = Number.POSITIVE_INFINITY;
++  const max = Math.max(0, input.maxFacts ?? 2);
+   if (max === 0) return [];
+   const offset = input.offset ?? 1;
+   const file = input.file;

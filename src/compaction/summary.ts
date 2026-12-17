@@ -1,10 +1,16 @@
 import type { Db } from "../core/db.ts";
 import { getTask, type Task } from "../core/tasks.ts";
-import type { Drawer } from "../core/drawers.ts";
+import { TASK_SENTINEL, type Drawer } from "../core/drawers.ts";
 import { alreadyReadFiles, type ReadFileSummary } from "../capture/access.ts";
-import { anchorText, rangeText, sanitize } from "../inject/render.ts";
+import { rangeText, sanitize, untrustedText } from "../inject/render.ts";
 import { plural, tokenEstimate } from "../inject/budget.ts";
 import type { MortinConfig } from "../plugin/config.ts";
+
+/** §11 renders two spaces before the anchor; the chest uses one (§10.3). */
+function summaryAnchor(d: Pick<Drawer, "file" | "line_start" | "line_end">): string {
+  if (d.file === TASK_SENTINEL) return "";
+  return `  (${d.file}:${d.line_start}-${d.line_end})`;
+}
 
 interface DeadEndRow extends Drawer {
   why: string | null;
@@ -56,13 +62,13 @@ export function renderSummary(db: Db, taskId: string, config: MortinConfig): str
     const verified = [...verifiedModel, ...verifiedAuto];
     if (verified.length > 0) {
       lines.push("## Verified");
-      for (const d of verified) lines.push(`- ${sanitize(d.claim)}${anchorText(d)}`);
+      for (const d of verified) lines.push(`- ${untrustedText(d.claim)}${summaryAnchor(d)}`);
       lines.push("");
     }
     if (assumed.length > 0) {
       lines.push("## Assumed / open questions");
       for (const d of assumed) {
-        lines.push(`- ${sanitize(d.claim)}${anchorText(d)} — needs verification`);
+        lines.push(`- ${untrustedText(d.claim)}${summaryAnchor(d)} — needs verification`);
       }
       lines.push("");
     }
@@ -76,7 +82,7 @@ export function renderSummary(db: Db, taskId: string, config: MortinConfig): str
     if (dead.length > 0) {
       lines.push("## Dead ends — do not retry");
       for (const d of dead) {
-        lines.push(`- ${sanitize(d.claim)}  (why: ${sanitize(d.why ?? "no reason recorded")})`);
+        lines.push(`- ${untrustedText(d.claim)}  (why: ${untrustedText(d.why ?? "no reason recorded")})`);
       }
       lines.push("");
     }

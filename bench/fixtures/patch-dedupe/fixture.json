@@ -1,0 +1,11 @@
+{
+  "id": "patch-dedupe",
+  "prompt": "The patch-size guard refuses a one-file change because the same path was listed twice. Deduplicate before counting.",
+  "setup": "bench/fixtures/patch-dedupe/setup.patch",
+  "verify": "node --test bench/fixtures/patch-dedupe/verify.test.ts",
+  "verify_test": "bench/fixtures/patch-dedupe/verify.test.ts",
+  "expected_root_cause": "checkPatchSize counts the raw list instead of a Set, so duplicate paths are counted twice",
+  "expected_files": [
+    "src/guard/patch-size.ts"
+  ]
+}

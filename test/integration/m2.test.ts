@@ -28,10 +28,10 @@ test("M2 three compactions sweep every access row and keep verified drawers inje
 
   const remembered = await remember.execute(
     {
-      claim: "alpha adds one to its argument",
+      claim: "alpha takes a numeric input",
       file: "src/alpha.ts",
       line_start: 1,
-      line_end: 2,
+      line_end: 1,
       kind: "fact",
       status: "verified",
     },
@@ -98,7 +98,7 @@ test("M2 three compactions sweep every access row and keep verified drawers inje
   assert.match(chest.text!, new RegExp(`\\[${rememberedId}\\]`), "remembered drawer is still injected");
   const still = getDrawer(db, rememberedId);
   assert.equal(still?.status, "verified");
-  assert.equal(still?.claim, "alpha adds one to its argument");
+  assert.equal(still?.claim, "alpha takes a numeric input");
 
   // Every summary line is backed by a drawer claim or an access row (§11).
   const summary = (await host.fireCompaction(session)).result!.summary;

@@ -1,0 +1,7 @@
+[
+  { "event": "sessionStart", "payload": { "timestamp": 1765600000000, "cwd": "${ROOT}", "source": "new", "sessionId": "cp-1" }, "expect": { "event": "session.start" } },
+  { "event": "userPromptSubmitted", "payload": { "timestamp": 1765600000001, "cwd": "${ROOT}", "prompt": "check order totals", "sessionId": "cp-1" }, "expect": { "event": "prompt.submit" } },
+  { "event": "postToolUse", "payload": { "timestamp": 1765600000002, "cwd": "${ROOT}", "sessionId": "cp-1", "toolName": "bash", "toolArgs": "{\"command\":\"head -n 2 src/orders.ts\"}", "toolResult": { "resultType": "success", "textResultForLlm": "..." } }, "expect": { "event": "tool.post", "tool": { "kind": "exec", "cmd": "head -n 2 src/orders.ts", "exit": null }, "access": "src/orders.ts:1-2" } },
+  { "event": "postToolUse", "payload": { "timestamp": 1765600000003, "cwd": "${ROOT}", "sessionId": "cp-1", "toolName": "view", "toolArgs": { "path": "src/orders.ts", "view_range": [3, -1] }, "toolResult": { "resultType": "success" } }, "expect": { "event": "tool.post", "tool": { "kind": "read", "path": "src/orders.ts", "start": 3 }, "access": "src/orders.ts:3-4" } },
+  { "event": "preCompact", "payload": { "cwd": "${ROOT}", "sessionId": "cp-1" }, "expect": { "event": "compact.pre", "stdout": "" } }
+]

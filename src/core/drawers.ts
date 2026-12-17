@@ -1,4 +1,5 @@
 import type { Db } from "./db.ts";
+import { provenance } from "./provenance.ts";
 
 export const DRAWER_KINDS = [
   "fact",
@@ -7,6 +8,8 @@ export const DRAWER_KINDS = [
   "hypothesis",
   "plan",
   "architecture",
+  // "X is defined in this file": checked by looking the symbol up, not by comparing bytes.
+  "exists",
 ] as const;
 export type DrawerKind = (typeof DRAWER_KINDS)[number];
 
@@ -40,6 +43,9 @@ export interface Drawer {
   confidence: number;
   created_at: number;
   updated_at: number;
+  /** Provenance (§7.5); null for rows written before multi-host. */
+  host?: string | null;
+  agent?: string | null;
 }
 
 export interface DrawerVersion {
@@ -144,14 +150,16 @@ export function insertDrawer(db: Db, input: NewDrawer): Drawer {
     confidence: input.confidence ?? (input.status === "verified" ? 1 : 0.5),
     created_at: at,
     updated_at: at,
+    host: provenance().host,
+    agent: provenance().agent,
   };
 
   db.tx(() => {
     db.run(
       `INSERT INTO drawer
         (id, task_id, kind, claim, file, symbol, line_start, line_end, fingerprint,
-         commit_hash, status, source, confidence, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         commit_hash, status, source, confidence, created_at, updated_at, host, agent)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       drawer.id,
       drawer.task_id,
       drawer.kind,
@@ -167,6 +175,8 @@ export function insertDrawer(db: Db, input: NewDrawer): Drawer {
       drawer.confidence,
       drawer.created_at,
       drawer.updated_at,
+      drawer.host,
+      drawer.agent,
     );
     // Auto drawers are not versioned: their history is the git history (§8).
     if (drawer.source === "model") {
@@ -230,6 +240,7 @@ export interface MechanicalPatch {
   line_start?: number;
   line_end?: number;
   symbol?: string | null;
+  commit_hash?: string | null;
   updated_at?: number;
 }
 
@@ -260,6 +271,10 @@ export function updateMechanical(db: Db, id: string, patch: MechanicalPatch): vo
   if (patch.symbol !== undefined) {
     sets.push("symbol = ?");
     values.push(patch.symbol);
+  }
+  if (patch.commit_hash !== undefined) {
+    sets.push("commit_hash = ?");
+    values.push(patch.commit_hash);
   }
   sets.push("updated_at = ?");
   values.push(patch.updated_at ?? Date.now());

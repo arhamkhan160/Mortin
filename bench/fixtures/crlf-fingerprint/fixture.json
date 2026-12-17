@@ -1,0 +1,11 @@
+{
+  "id": "crlf-fingerprint",
+  "prompt": "Fingerprints differ between a CRLF checkout and an LF checkout even when the code is identical. Make hashing line-ending independent without normalizing anything else.",
+  "setup": "bench/fixtures/crlf-fingerprint/setup.patch",
+  "verify": "node --test bench/fixtures/crlf-fingerprint/verify.test.ts",
+  "verify_test": "bench/fixtures/crlf-fingerprint/verify.test.ts",
+  "expected_root_cause": "normalizeLineEndings returns the text unchanged, so CRLF and LF bytes hash to different fingerprints",
+  "expected_files": [
+    "src/core/fingerprint.ts"
+  ]
+}

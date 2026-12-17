@@ -94,3 +94,20 @@ export function runCli(args: string[], cwd?: string): RunResult & { json: any } 
   }
   return { status: r.status, stdout, stderr: r.stderr ?? "", json };
 }
+
+export const ORDERS_TS = [
+  "export function listOrders(orders) {",
+  '  return orders.filter((o) => o.status === "PAID");',
+  "}",
+  "export const REFUND_WINDOW_DAYS = 30;",
+  "",
+].join("\n");
+
+/** A git repo with one 4-line source file, used by the multi-host tests. */
+export async function provideOrdersRepo(t: TestContext): Promise<TempDir> {
+  const dir = await provideTempDir(t);
+  await dir.write("src/orders.ts", ORDERS_TS);
+  await dir.write(".gitignore", ".mortin/\n");
+  initGitRepo(dir.dir);
+  return dir;
+}

@@ -8,6 +8,7 @@
   "autoFactBudget": 200,
   "maxFactsPerFile": 2,
   "verifyCandidatesMax": 40,
+  "verify": { "enabled": true },
   "capture": {
     "ownReadTools": true,
     "structuralFacts": true,

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-17T02:10:02.952Z",
+        "reason": "user asked for voyc.ai's style, which mixes an italic serif phrase into sans headlines"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "web/connect.html"
+        ],
+        "createdAt": "2026-12-17T02:10:03.094Z",
+        "reason": "user asked for voyc.ai's style, which mixes an italic serif phrase into sans headlines"
+      }
+    ]
+  }
+}

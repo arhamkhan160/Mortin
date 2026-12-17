@@ -1,4 +1,4 @@
-import { checkDrawer } from "../core/verify.ts";
+import { checkDrawer, type DiffCache, type FileStat, type StatCache } from "../core/verify.ts";
 import { getDrawer, type Drawer } from "../core/drawers.ts";
 import { getTask, ensureTask, type Task } from "../core/tasks.ts";
 import { latestAccessId, turnAccesses } from "../capture/access.ts";
@@ -9,7 +9,7 @@ import {
   type EditSyncState,
   type WorkingFile,
 } from "../capture/edits.ts";
-import { buildInjection, type InjectionResult } from "../inject/build.ts";
+import { buildInjection, type CheckedDrawer, type InjectionResult } from "../inject/build.ts";
 import type { Db } from "../core/db.ts";
 import type { MortinConfig } from "./config.ts";
 import { logWarn } from "./log.ts";
@@ -36,7 +36,7 @@ export class MortinRuntime {
   readonly db: Db;
   readonly root: string;
   readonly config: MortinConfig;
-  readonly statCache = new Map<string, { mtimeMs: number; size: number }>();
+  readonly statCache: StatCache = new Map<string, FileStat>();
 
   private readonly sessions = new Map<string, SessionRuntime>();
   private readonly warned = new Set<string>();
@@ -73,9 +73,14 @@ export class MortinRuntime {
     return getTask(this.db, this.ensureSession(sessionID).taskId);
   }
 
-  private async verifyDrawer(drawer: Drawer): Promise<Drawer | null> {
-    await checkDrawer(this.db, this.root, drawer);
-    return getDrawer(this.db, drawer.id);
+  private async verifyDrawer(
+    drawer: Drawer,
+    callStats: Map<string, FileStat | null>,
+    priorStats: Map<string, FileStat | null>,
+    diffs: DiffCache,
+  ): Promise<CheckedDrawer> {
+    const outcome = await checkDrawer(this.db, this.root, drawer, this.statCache, callStats, priorStats, diffs);
+    return { drawer: getDrawer(this.db, drawer.id), outcome };
   }
 
   private async syncEdits(session: SessionRuntime): Promise<void> {
@@ -134,6 +139,12 @@ export class MortinRuntime {
     await this.syncEdits(session);
 
     const turn = turnAccesses(this.db, session.taskId, session.lastAccessId);
+    // One stat per distinct file per model call (§9.3). The skip decision uses
+    // the stat cache as it stood when this call began, so a sibling drawer in
+    // the same changed file cannot inherit a freshly written entry.
+    const callStats = new Map<string, FileStat | null>();
+    const diffs: DiffCache = new Map();
+    const priorStats: Map<string, FileStat | null> = new Map(this.statCache);
     const result = await buildInjection({
       db: this.db,
       config: this.config,
@@ -141,7 +152,9 @@ export class MortinRuntime {
       sessionId: session.taskId,
       turnAccesses: turn,
       excludeIds,
-      verify: (drawer) => this.verifyDrawer(drawer),
+      verify: this.config.verify.enabled
+        ? (drawer) => this.verifyDrawer(drawer, callStats, priorStats, diffs)
+        : undefined,
     });
     session.lastAccessId = latestAccessId(this.db, session.taskId);
     return result;

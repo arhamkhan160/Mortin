@@ -6,7 +6,8 @@ import { recordMetric } from "../meter/record.ts";
 import type { MortinConfig } from "../plugin/config.ts";
 import { rankDrawers, turnFiles, turnSymbols, type RankContext } from "./rank.ts";
 import { tokenEstimate } from "./budget.ts";
-import { readBlockLines, renderChest, sanitize } from "./render.ts";
+import { readBlockLines, renderChest, sanitize, untrustedText } from "./render.ts";
+import type { VerifyOutcome } from "../core/verify.ts";
 
 export interface BuildInjectionInput {
   db: Db;
@@ -17,7 +18,13 @@ export interface BuildInjectionInput {
   /** Drawer ids already present verbatim in the system parts. */
   excludeIds?: ReadonlySet<string>;
   /** §9.3 verification seam. M3 wires the stat-cache implementation here. */
-  verify?: (drawer: Drawer) => Promise<Drawer | null>;
+  verify?: (drawer: Drawer) => Promise<CheckedDrawer>;
+}
+
+export interface CheckedDrawer {
+  /** The drawer as it exists after verification, or null if it vanished. */
+  drawer: Drawer | null;
+  outcome: VerifyOutcome;
 }
 
 export interface InjectionResult {
@@ -99,14 +106,14 @@ function headerHypothesis(
 ): { text: string; status: string; drawerId: string | null } | null {
   const stored = task?.hypothesis;
   if (stored !== null && stored !== undefined && stored.trim().length > 0) {
-    return { text: sanitize(stored), status: "assumed", drawerId: null };
+    return { text: untrustedText(stored), status: "assumed", drawerId: null };
   }
   const hypotheses = [...candidates.values()]
     .filter((d) => d.kind === "hypothesis" && (d.status === "verified" || d.status === "assumed"))
     .sort((a, b) => (b.updated_at !== a.updated_at ? b.updated_at - a.updated_at : a.id < b.id ? -1 : 1));
   const chosen = hypotheses[0];
   if (!chosen) return null;
-  return { text: sanitize(chosen.claim), status: chosen.status, drawerId: chosen.id };
+  return { text: untrustedText(chosen.claim), status: chosen.status, drawerId: chosen.id };
 }
 
 /**
@@ -149,20 +156,47 @@ export async function buildInjection(input: BuildInjectionInput): Promise<Inject
 
   // Verification happens in initial rank order, capped, and never more (§9.3).
   let verifyTruncated = 0;
+  let verifyMs = 0;
   if (input.verify) {
     const initial = rankDrawers([...candidates.values()], rankContext);
     const cap = Math.max(0, config.verifyCandidatesMax);
     const toVerify = initial.slice(0, cap);
     verifyTruncated = Math.max(0, initial.length - toVerify.length);
+    const started = Date.now();
+    let statSkipped = 0;
     for (const drawer of toVerify) {
       try {
-        const fresh = await input.verify(drawer);
-        if (fresh) candidates.set(fresh.id, fresh);
+        const checked = await input.verify(drawer);
+        if (checked.drawer) candidates.set(checked.drawer.id, checked.drawer);
+        if (checked.outcome.reason === "stat_unchanged") statSkipped++;
       } catch {
         // §9.3/D23: a failed verification is stale, never verified.
         candidates.set(drawer.id, { ...drawer, status: "stale" });
       }
     }
+    verifyMs = Date.now() - started;
+    recordMetric(db, {
+      name: "verify_candidates",
+      value: toVerify.length,
+      meta: { truncated: verifyTruncated, files: new Set(toVerify.map((d) => d.file)).size },
+      task_id: taskId,
+      session_id: sessionId,
+    });
+    if (statSkipped > 0) {
+      // One aggregate row instead of one per drawer keeps the warm path cheap.
+      recordMetric(db, {
+        name: "verify_stat_skipped",
+        value: statSkipped,
+        task_id: taskId,
+        session_id: sessionId,
+      });
+    }
+    recordMetric(db, {
+      name: "verify_ms",
+      value: verifyMs,
+      task_id: taskId,
+      session_id: sessionId,
+    });
     if (verifyTruncated > 0) {
       recordMetric(db, {
         name: "verify_truncated",
