@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { provideOrdersRepo } from "../helpers.ts";
 import { openVault } from "../../src/core/db.ts";
 import { normalizeEvent, HOSTS, type HostName } from "../../src/hosts/events.ts";
 import { classifyShell } from "../../src/hosts/shell.ts";
-import { runHook } from "../../src/hosts/hook.ts";
+import { repoRelative, runHook } from "../../src/hosts/hook.ts";
 
 interface Case {
   event: string;
@@ -134,4 +134,13 @@ test("hooks refuse the sql.js backend: it cannot be shared between processes", a
     if (prior === undefined) delete process.env.MORTIN_DB_BACKEND;
     else process.env.MORTIN_DB_BACKEND = prior;
   }
+});
+
+test("repoRelative maps a path that reaches the repo through another name (junction, 8.3 short name)", async (t) => {
+  const repo = await provideOrdersRepo(t);
+  const link = `${repo.dir}-link`;
+  symlinkSync(repo.dir, link, "junction");
+  t.after(() => import("node:fs").then((fs) => fs.rmSync(link, { force: true })));
+  assert.equal(repoRelative(repo.dir, null, path.join(link, "src", "orders.ts")), "src/orders.ts");
+  assert.equal(repoRelative(repo.dir, null, path.join(path.dirname(repo.dir), "elsewhere.ts")), null);
 });

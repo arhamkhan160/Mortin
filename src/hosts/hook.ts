@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 import { openSharedVault, type Db } from "../core/db.ts";
 import { repoRoot } from "../core/git.ts";
@@ -42,9 +43,23 @@ export interface HookResult {
 /** Host path (absolute or cwd-relative) to a repo-relative path, or null if outside. */
 export function repoRelative(root: string, cwd: string | null, p: string): string | null {
   const abs = path.isAbsolute(p) ? p : path.resolve(cwd ?? root, p);
+  // Windows 8.3 short names (C:\Users\RUNNER~1) or symlinks differ from git's root as text.
+  return inside(root, abs) ?? inside(realPath(root), realPath(abs));
+}
+
+function inside(root: string, abs: string): string | null {
   const rel = path.relative(root, abs);
   if (rel.length === 0 || rel.startsWith("..") || path.isAbsolute(rel)) return null;
   return rel.replace(/\\/g, "/");
+}
+
+// ponytail: a deleted file can't be resolved, so a short-name path to it stays unmapped.
+function realPath(p: string): string {
+  try {
+    return realpathSync.native(p);
+  } catch {
+    return p;
+  }
 }
 
 function loadSession(db: Db, runtime: MortinRuntime, sessionId: string): HookSessionRow {
