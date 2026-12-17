@@ -36,7 +36,7 @@ const el = (tag, attrs = {}, text) => {
 };
 
 function scatter(svg) {
-  const L = 56, Rr = 528, T = 28, B = 306;
+  const L = 56, Rr = 528, T = 40, B = 306;
   const x = v => L + (v / 100) * (Rr - L), y = v => B - (v / 20) * (B - T);
   for (const v of [0, 5, 10, 15, 20]) {
     svg.append(el('line', { x1: L, x2: Rr, y1: y(v), y2: y(v), stroke: 'rgba(10,22,64,.08)' }));
@@ -44,7 +44,7 @@ function scatter(svg) {
   }
   for (const v of [0, 25, 50, 75, 100]) svg.append(el('text', { x: x(v), y: B + 22, 'text-anchor': 'middle' }, v + '%'));
   svg.append(el('text', { x: Rr, y: B + 44, 'text-anchor': 'end' }, 'recall: true claims still served'));
-  svg.append(el('text', { x: L - 44, y: T - 12 }, 'false claims served'));
+  svg.append(el('text', { x: L - 44, y: T - 18 }, 'false claims served'));
   // the winning corner
   svg.append(el('rect', { x: x(80), y: y(3), width: Rr - x(80) + 8, height: B - y(3) + 6, rx: 10, fill: 'rgba(47,107,255,.07)' }));
 

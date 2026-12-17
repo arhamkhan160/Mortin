@@ -266,17 +266,17 @@ main, .foot { position: relative; z-index: 1; }
   padding: 8px 8px 8px 18px; border-radius: 14px;
   background: rgba(4, 6, 11, 0.75); border: 1px solid var(--line);
 }
-.cmd code { flex: 1 1 auto; font: 500 15px/1.4 var(--mono); color: var(--white); white-space: nowrap; overflow-x: auto; }
+.cmd code { flex: 1 1 auto; min-width: 0; font: 500 15px/1.4 var(--mono); color: var(--white); white-space: nowrap; overflow-x: auto; }
 .cmd .btn, .form .cmd .btn { flex: none; width: auto; }
 .cmd code::before { content: "$ "; color: var(--dim); }
 .cmd--lg { margin-top: 32px; max-width: 460px; }
 .cmd--lg code { font-size: 17px; }
 .copied { min-height: 1.4em; margin-top: 10px; font-size: 13px; color: var(--cyan); }
 .reqs { margin: 6px 0 0; display: grid; gap: 0; font-size: 14px; }
-.reqs div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.reqs div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .reqs dt { color: var(--dim); }
 .reqs dd { margin: 0; color: #d6def5; }
-.reqs code { font-family: var(--mono); font-size: 13px; color: var(--cyan); }
+.reqs code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 13px; color: var(--cyan); }
 
 /* ---------- close ---------- */
 .close { min-height: 100svh; display: grid; align-items: center; text-align: center; padding: 120px 0; overflow: hidden; }
@@ -299,7 +299,7 @@ main, .foot { position: relative; z-index: 1; }
 .page .display { font-size: clamp(44px, 6vw, 88px); }
 .form {
   padding: 28px; border-radius: 22px; background: rgba(7, 11, 22, 0.8); border: 1px solid var(--line);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: grid; gap: 18px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
 }
 .form h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
 .field { display: grid; gap: 8px; font-size: 14px; }
@@ -321,12 +321,12 @@ main, .foot { position: relative; z-index: 1; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1023px) {
-  .bench__head, .bench__grid, .connect__grid, .page__grid { grid-template-columns: 1fr; }
-  .chapter__grid { grid-template-columns: 1fr; }
+  .bench__head, .bench__grid, .connect__grid, .page__grid, .chapter__grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .nav nav { display: none; }
-  .nav { inset: 10px 12px auto; }
+  .nav { inset: 10px 12px auto; gap: 12px; padding-left: 14px; }
+  .nav .btn--sm { padding: 0 14px; font-size: 13px; }
   .chapter { height: 200vh; }
   .chapter__text { padding: 26px; }
   .chapter__sticky { align-items: end; padding-bottom: 24px; }
@@ -335,9 +335,24 @@ main, .foot { position: relative; z-index: 1; }
   .hero__fact { flex-direction: column; gap: 6px; }
   .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 6, 11, 0.1), rgba(4, 6, 11, 0.72) 30%, rgba(4, 6, 11, 0.72) 80%, rgba(4, 6, 11, 0.1)); }
   .hero__actions .btn { flex: 1 1 100%; }
+  .reqs div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .form { padding: 20px; }
   .bench { border-radius: 24px 24px 0 0; }
-  .panel--chart { overflow-x: auto; }
-  .scatter { min-width: 540px; }
+  /* whole chart on screen (the result sits bottom right); text sized in chart units so it stays legible when scaled */
+  .scatter text { font-size: 18px; }
+  .scatter .lbl { font-size: 19px; }
+}
+
+@media (max-width: 480px) {
+  .cmd { flex-wrap: wrap; padding: 12px; }
+  .cmd code { flex-basis: 100%; }
+  .cmd .btn, .form .cmd .btn { flex: 1 1 100%; }
+}
+
+/* Short screens (small and landscape phones): the cards are taller than the screen, so don't pin them. */
+@media (max-height: 760px) {
+  .chapter { height: auto; }
+  .chapter__sticky { position: relative; height: auto; min-height: 100svh; padding: 96px 0 48px; align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
